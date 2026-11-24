@@ -1,5 +1,6 @@
 -- Setup mise if shims exist
-local MISE_PATH = vim.env.XDG_DATA_HOME .. "/mise/shims"
+local data_home = vim.env.XDG_DATA_HOME or (vim.env.HOME .. "/.local/share")
+local MISE_PATH = data_home .. "/mise/shims"
 
 if vim.uv.fs_stat(MISE_PATH) then
     vim.env.PATH = MISE_PATH .. ":" .. vim.env.PATH
@@ -27,7 +28,6 @@ set.splitbelow = true
 set.splitright = true
 set.wrap = false
 set.scrolloff = 5
-set.fileencoding = "utf-8"
 set.termguicolors = true
 
 -- Line numbers

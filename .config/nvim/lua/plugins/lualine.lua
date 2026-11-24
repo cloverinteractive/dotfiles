@@ -2,7 +2,7 @@ return {
     "nvim-lualine/lualine.nvim",
     dependencies = {
         { "linrongbin16/lsp-progress.nvim" },
-        { "nvim-tree/nvim-web-devicons", opt = true },
+        "nvim-tree/nvim-web-devicons",
     },
     event = { "VimEnter" },
     opts = function()
@@ -114,8 +114,7 @@ return {
             inactive_sections = {
                 lualine_c = {
                     {
-                        "pretty_path",
-                        -- 'filename',
+                        "filename",
                         symbols = {
                             modified = "+", -- Text to show when the file is modified.
                             readonly = "", -- Text to show when the file is non-modifiable or readonly.

@@ -46,7 +46,7 @@ return {
         },
         format_on_save = {
             timeout_ms = 3000,
-            lsp_fallback = "fallback",
+            lsp_format = "fallback",
         },
         formatters = {
             injected = { options = { ignore_errors = true } },

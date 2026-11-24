@@ -1,5 +1,6 @@
 return {
     "stevearc/oil.nvim",
+    lazy = false, -- required for default_file_explorer (`nvim .`)
     keys = {
         {
             "<Bslash><Bslash>",

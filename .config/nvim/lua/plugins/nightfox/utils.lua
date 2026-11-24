@@ -28,10 +28,19 @@ end
 
 --- Safely set theme with error handling
 ---@param theme string
-function M.set_theme(theme)
+---@param silent? boolean only notify on errors
+function M.set_theme(theme, silent)
+    if vim.g.colors_name == theme then
+        return
+    end
+
     local ok = pcall(vim.cmd.colorscheme, theme)
 
-    vim.notify_once(
+    if ok and silent then
+        return
+    end
+
+    vim.notify(
         ok and ("Theme set to: " .. theme) or ("Theme not found: " .. theme),
         ok and vim.log.levels.INFO or vim.log.levels.ERROR
     )
@@ -56,7 +65,8 @@ function M.setup(self, options)
         end
     end
 
-    self.set_theme(self.default_theme)
+    -- Startup fallback; auto-dark-mode switches to match the system right after
+    self.set_theme(self.default_theme, true)
 end
 
 --- Toggle between themes

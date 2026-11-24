@@ -1,6 +1,6 @@
 return {
     "mfussenegger/nvim-lint",
-    events = { "BufReadPre", "BufNewFile" },
+    event = { "BufReadPre", "BufNewFile" },
     config = function()
         local lint = require("lint")
 
@@ -10,8 +10,19 @@ return {
             javascriptreact = { "eslint_d" },
             typescriptreact = { "eslint_d" },
             python = { "flake8" },
-            ["*"] = { "typos" },
         }
+
+        -- linters_by_ft has no wildcard key, these run for every filetype
+        local all_filetypes = { "typos" }
+
+        --- Skip linters whose executable is missing (e.g. flake8 before
+        --- venv-selector activates the project venv) instead of erroring
+        ---@param linter lint.Linter
+        local function is_installed(linter)
+            local cmd = type(linter.cmd) == "function" and linter.cmd()
+                or linter.cmd
+            return vim.fn.executable(cmd) == 1
+        end
 
         local lint_augroup =
             vim.api.nvim_create_augroup("lint", { clear = true })
@@ -21,7 +32,8 @@ return {
             {
                 group = lint_augroup,
                 callback = function()
-                    lint.try_lint()
+                    lint.try_lint(nil, { filter = is_installed })
+                    lint.try_lint(all_filetypes, { filter = is_installed })
                 end,
             }
         )

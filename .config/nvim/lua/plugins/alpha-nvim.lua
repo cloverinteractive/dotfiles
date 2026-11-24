@@ -50,7 +50,7 @@ return {
         local height = 25 -- two pixels per vertical space
 
         dashboard.section.terminal.command = "cat | "
-            .. os.getenv("XDG_CONFIG_HOME")
+            .. (vim.env.XDG_CONFIG_HOME or (vim.env.HOME .. "/.config"))
             .. "/art/thisisfine.sh"
         dashboard.section.terminal.width = width
         dashboard.section.terminal.height = height

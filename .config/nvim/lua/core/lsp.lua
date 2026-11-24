@@ -4,21 +4,7 @@ if not ok then
     return
 end
 
---- @module "vim"
---- @type vim.diagnostic.Opts.Signs
-local signs = {
-    { name = "DiagnosticSignError", text = " " },
-    { name = "DiagnosticSignWarn", text = " " },
-    { name = "DiagnosticSignHint", text = "" },
-    { name = "DiagnosticSignInfo", text = " " },
-}
-
-for _, sign in ipairs(signs) do
-    vim.fn.sign_define(
-        sign.name,
-        { texthl = sign.name, text = sign.text, numhl = "" }
-    )
-end
+local severity = vim.diagnostic.severity
 
 --- @module "vim"
 --- @type vim.diagnostic.Opts
@@ -27,10 +13,14 @@ local config = {
     --     hl_mode = "combine",
     --     source = "if_many",
     -- },
-    -- show signs
     virtual_text = false,
     signs = {
-        active = signs,
+        text = {
+            [severity.ERROR] = " ",
+            [severity.WARN] = " ",
+            [severity.HINT] = "",
+            [severity.INFO] = " ",
+        },
     },
     update_in_insert = true,
     underline = true,
@@ -46,8 +36,6 @@ local config = {
 
 vim.diagnostic.config(config)
 
-vim.diagnostic.get(0, { severity = { min = vim.diagnostic.severity.WARN } })
-
 -- Turn inlay hints on by default
 vim.lsp.inlay_hint.enable(true)
 
@@ -59,8 +47,12 @@ helpers.nmap(
     "LSP - Open diagnostics float"
 )
 
-helpers.nmap("[d", vim.diagnostic.goto_prev, "LSP - Go to previous diagnostic")
-helpers.nmap("]d", vim.diagnostic.goto_next, "LSP - Go to next diagnostic")
+helpers.nmap("[d", function()
+    vim.diagnostic.jump({ count = -1, float = true })
+end, "LSP - Go to previous diagnostic")
+helpers.nmap("]d", function()
+    vim.diagnostic.jump({ count = 1, float = true })
+end, "LSP - Go to next diagnostic")
 
 helpers.nmap(
     "<space>q",

@@ -6,7 +6,7 @@ return {
         {
             "<leader>qs",
             [[<cmd>lua require("persistence").load()<cr>]],
-            desc = "Restore session for current direcrtory",
+            desc = "Restore session for current directory",
         },
         {
             "<leader>ql",
@@ -16,7 +16,7 @@ return {
         {
             "<leader>qd",
             [[<cmd>lua require("persistence").stop()<cr>]],
-            "stop Persistence => session won't be saved on exit",
+            desc = "Stop Persistence => session won't be saved on exit",
         },
     },
 }

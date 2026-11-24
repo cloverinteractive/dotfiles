@@ -2,7 +2,7 @@ return {
     "copilotlsp-nvim/copilot-lsp",
     init = function()
         vim.g.copilot_nes_debounce = 500
-        vim.lsp.enable("copilot_ls")
+        -- copilot_ls is enabled in nvim-lspconfig.lua, after the blink.cmp loader
         vim.keymap.set("n", "<tab>", function()
             local bufnr = vim.api.nvim_get_current_buf()
             local state = vim.b[bufnr].nes_state

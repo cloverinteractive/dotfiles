@@ -3,10 +3,18 @@ return {
     config = function()
         local builtin = require("statuscol.builtin")
 
-        -- Configure fold appearance
-        vim.api.nvim_set_hl(0, "FoldSeparator", { fg = "NONE", bg = "NONE" })
-        vim.api.nvim_set_hl(0, "Folded", {})
-        vim.api.nvim_set_hl(0, "FoldColumn", { link = "FoldSeparator" })
+        -- Configure fold appearance, reapplied on every colorscheme change
+        local function set_fold_highlights()
+            vim.api.nvim_set_hl(0, "FoldSeparator", { fg = "NONE", bg = "NONE" })
+            vim.api.nvim_set_hl(0, "Folded", {})
+            vim.api.nvim_set_hl(0, "FoldColumn", { link = "FoldSeparator" })
+        end
+
+        set_fold_highlights()
+        vim.api.nvim_create_autocmd("ColorScheme", {
+            group = vim.api.nvim_create_augroup("UserFoldHighlights", { clear = true }),
+            callback = set_fold_highlights,
+        })
 
         vim.opt.fillchars:append({
             foldopen = "",
