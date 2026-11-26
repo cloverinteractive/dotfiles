@@ -1,7 +1,5 @@
-STARSHIP_PATH=`which starship`
-
-if [[ -x $STARSHIP_PATH ]]; then
-  eval "$(starship init $SHELL)"
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init "$SHELL")"
 fi
 
 # vim: set ft=sh:

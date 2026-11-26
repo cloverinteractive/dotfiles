@@ -78,6 +78,17 @@ These dotfiles include configuration tweaks for:
 
 To get most of these dotfiles we recommend installing these packages
 
+## Configuration notes
+
+Some configs need extra setup or have their own conventions, these are documented next to the config itself:
+
+* [git](.config/git/README.md): where to put your identity so it never gets checked in
+* [ncmpcpp](.config/ncmpcpp/README.md)
+* [nvim](.config/nvim/README.md)
+* [posix-shell](.config/posix-shell/README.md): shared bash/zsh aliases, paths and environment
+* [xmonad](.config/xmonad/README.md)
+* [zsh](.config/zsh/README.md)
+
 ## Developers
 
 We try to make development as simple as possible for [ourselves](https://github.com/cloverinteractive/dotfiles/graphs/contributors), therefore we've added
