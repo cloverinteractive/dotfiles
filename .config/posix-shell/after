@@ -26,4 +26,9 @@ check-fiel() {
     openssl x509 -inform DER -noout -in "$@" -dates
 }
 
+# Start mpd if it's installed and not already running
+if command -v mpd >/dev/null 2>&1 && ! pgrep -x mpd >/dev/null 2>&1; then
+    mpd "$XDG_CONFIG_HOME/mpd/mpd.conf"
+fi
+
 # vim: set ft=sh:

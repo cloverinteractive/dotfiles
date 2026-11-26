@@ -19,6 +19,19 @@ Here's how it looks for me ( I'm using the Solarized terminal theme colorscheme 
 Homebrew's `ncmpcpp` is built with the visualizer and clock screens, `brew install ncmpcpp` is all you need.
 On Linux check `ncmpcpp --version` lists both under "optional screens compiled-in".
 
+### Nix
+
+nixpkgs builds `ncmpcpp` without the visualizer, so the config fails to load with
+`invalid value: spectrum` for `visualizer_type`. Install it with the visualizer enabled instead, this builds
+ncmpcpp from source:
+
+```sh
+nix-env -iE '_: (import <nixpkgs> {}).ncmpcpp.override { visualizerSupport = true; }'
+```
+
+`ncmpcpp --version` should list `visualizer` under "optional screens compiled-in" and `fftw` under
+"built with support for".
+
 ### Visualizer
 
 It's not enough to have visualizer support and `visualizer_data_source` configured, mpd needs a matching
