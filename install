@@ -1,14 +1,34 @@
 #!/usr/bin/env bash
-
-# Options
 #
-# -b, --branch
-#  Install from a specifiq branch
+# Installs the dotfiles by symlinking them into $HOME with GNU stow.
 #
-# -s, --skip-clone
-#  Skip cloning from github
+# What this script changes on your system:
+#   - Clones https://github.com/cloverinteractive/dotfiles into ~/.dotfiles (skipped with
+#     --skip-clone, or when ~/.dotfiles already exists)
+#   - Creates ~/.config if it's missing
+#   - Copies OS specific files (e.g. mpd.conf.linux -> mpd.conf) inside the checkout, the
+#     copies are gitignored
+#   - Creates symlinks in $HOME pointing into the checkout, existing files are never
+#     overwritten: stow stops and reports them instead
+#
+# Nothing runs with sudo and nothing is installed, missing dependencies are only reported.
+#
+# Usage: install [options]
+#
+#   -b, --branch <name>  Clone a specific branch instead of master
+#   -s, --skip-clone     Use the checkout this script lives in instead of cloning
+#   -n, --dry-run        Show what would be linked without changing anything
+#   -h, --help           Show this help
+#
+# Works with macOS' bash 3.2, so no globstar, mapfile or associative arrays.
 
-# Platform name
+set -eo pipefail
+
+REPO_URL="https://github.com/cloverinteractive/dotfiles.git"
+CLONE_DIR="$HOME/.dotfiles"
+DEPENDENCIES=(git stow)
+
+# Platform name, used to pick OS specific files (*.linux, *.darwin)
 PLATFORM="$(uname -s | tr '[:upper:]' '[:lower:]')"
 
 # All the colors we're using for notifications
@@ -18,97 +38,167 @@ GREEN="${SWITCH}0;32m"
 YELLOW="${SWITCH}1;33m"
 NORMAL="${SWITCH}0m"
 
-set -e
-echo ''
-
-DEPENDENCIES=(curl git stow)
-
-# Print red
+# Print red to stderr and stop the install
 error () {
-    printf "\r${RED}$1${NORMAL}\n"
-    exit
+    printf "\r${RED}%s${NORMAL}\n" "$1" >&2
+    exit 1
 }
 
 # Print green
 success () {
-    printf "\r${GREEN}$1${NORMAL}\n"
+    printf "\r${GREEN}%s${NORMAL}\n" "$1"
 }
 
 # Print yellow
 info () {
-    printf "\r${YELLOW}$1${NORMAL}\n"
+    printf "\r${YELLOW}%s${NORMAL}\n" "$1"
 }
 
-# Install suggestion
-suggestion () {
-    if [[ $PLATFORM == "linux" ]]; then
-        CMD_NAME="sudo apt-get"
+# Print the Usage block from the header, or a short version when piped from curl
+usage () {
+    if [[ -f "${BASH_SOURCE[0]:-}" ]]; then
+        sed -n 's/^# \{0,1\}//; /^Usage:/,/--help/p' "${BASH_SOURCE[0]}"
     else
-        CMD_NAME="brew"
+        echo "Usage: install [-b <branch>] [-s] [-n] [-h]"
     fi
-
-    info "$CMD_NAME install $1"
 }
 
-# Fetch dotfiles from github
+# Print the install command for the system's package manager
+suggestion () {
+    local install_cmd
+
+    if [[ $PLATFORM == "darwin" ]]; then
+        install_cmd="brew install"
+    elif command -v pacman >/dev/null 2>&1; then
+        install_cmd="sudo pacman -S"
+    elif command -v dnf >/dev/null 2>&1; then
+        install_cmd="sudo dnf install"
+    elif command -v apt-get >/dev/null 2>&1; then
+        install_cmd="sudo apt-get install"
+    else
+        info "Install $1 with your package manager"
+        return
+    fi
+
+    info "$install_cmd $1"
+}
+
+# Clone the dotfiles into $CLONE_DIR, network access happens only here
 fetch_dotfiles () {
+    local branch_name="${1:-master}"
+
+    # An existing checkout is used as is, its branch and local changes are left alone
+    if [[ -d "$CLONE_DIR/.git" ]]; then
+        info "$CLONE_DIR already exists, skipping clone (use git pull or git switch to update it)"
+        return
+    elif [[ -e "$CLONE_DIR" ]]; then
+        error "$CLONE_DIR exists but isn't a git checkout, move it away and run the installer again"
+    fi
+
+    if [[ -n $DRY_RUN ]]; then
+        info "Would clone $REPO_URL ($branch_name) into $CLONE_DIR"
+        info "Nothing to link until the dotfiles are cloned, run without --dry-run to install"
+        exit 0
+    fi
+
     info "Fetching dotfiles..."
-    local BRANCH_NAME
-
-    # Figure out the branch we're working on
-    ! [[ "$1" ]] && BRANCH_NAME="master" || BRANCH_NAME="$1"
-
-    git clone -b $BRANCH_NAME https://github.com/cloverinteractive/dotfiles.git ~/.dotfiles
-    cd ~/.dotfiles
+    git clone -b "$branch_name" "$REPO_URL" "$CLONE_DIR"
 }
 
-# Exit if installer dependecy is not found
-for dependency in "${DEPENDENCIES}"; do
-    path="$(which ${dependency})"
+# Parse all options before doing anything, so a bad option never leaves a partial install
+BRANCH=""
+SKIP_CLONE=""
+DRY_RUN=""
 
-    if [[ ! -x "${path}" ]]; then
-        info "$dependency was not found in your system"
-        suggestion $dependency
-
-        exit 1
-    fi
-done
-
-# If no arguments where sent clone master
-if [ "$#" == "0" ]; then
-    fetch_dotfiles
-fi
-
-# Check arguments
-while [ "$#" -gt 0 ]; do
+while [[ "$#" -gt 0 ]]; do
     case "$1" in
         -b | --branch)
-            fetch_dotfiles "$2"
+            [[ -n "${2:-}" ]] || error "--branch needs a branch name"
+            BRANCH="$2"
             shift 2
             ;;
         -s | --skip-clone)
-            shift 1
+            SKIP_CLONE=1
+            shift
             ;;
-        * )
+        -n | --dry-run)
+            DRY_RUN=1
+            shift
+            ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        *)
+            usage >&2
             error "Unknown option: $1"
-            exit 1
             ;;
     esac
 done
 
-info "Linking dotfiles"
-
-if [[ ! -e "$HOME/.config" ]]; then
-    mkdir $HOME/.config
+if [[ -n $SKIP_CLONE && -n $BRANCH ]]; then
+    error "--branch and --skip-clone can't be used together, check out the branch in your clone instead"
 fi
 
-info "copying OS specifiq files based on kernel"
-
-for file in `/bin/ls -R .config/**/*.${PLATFORM}`;  do
-    cp $file ${file%.*}
+# Exit if an installer dependency is not found
+for dependency in "${DEPENDENCIES[@]}"; do
+    if ! command -v "$dependency" >/dev/null 2>&1; then
+        info "$dependency was not found in your system"
+        suggestion "$dependency"
+        exit 1
+    fi
 done
 
-stow -v .
+# Pick the checkout to link from. With --skip-clone it's the directory this script lives in,
+# which doesn't exist when the script is piped from curl.
+if [[ -n $SKIP_CLONE ]]; then
+    [[ -f "${BASH_SOURCE[0]:-}" ]] || error "--skip-clone needs the script to run from a checkout, not from a pipe"
+    REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+else
+    fetch_dotfiles "$BRANCH"
+    REPO_DIR="$CLONE_DIR"
+fi
+
+cd "$REPO_DIR"
+
+info "Linking dotfiles from $REPO_DIR"
+
+if [[ -z $DRY_RUN ]]; then
+    mkdir -p "$HOME/.config"
+fi
+
+# OS specific files: copy e.g. .config/mpd/mpd.conf.linux to .config/mpd/mpd.conf inside the
+# checkout so stow links the right one. Only files inside the checkout are written here.
+info "Copying OS specific files for $PLATFORM"
+
+while IFS= read -r -d '' file; do
+    if [[ -n $DRY_RUN ]]; then
+        info "Would copy $file to ${file%.*}"
+    else
+        cp "$file" "${file%.*}"
+    fi
+done < <(find .config -type f -name "*.${PLATFORM}" -print0)
+
+# Link everything into $HOME. The target is explicit so the result doesn't depend on where the
+# repo was cloned. stow refuses to replace existing files, so nothing in $HOME is overwritten.
+STOW_ARGS=(-v -t "$HOME")
+
+if [[ -n $DRY_RUN ]]; then
+    STOW_ARGS+=(-n)
+fi
+
+if ! stow_output="$(stow "${STOW_ARGS[@]}" . 2>&1)"; then
+    printf "%s\n" "$stow_output" >&2
+    echo >&2
+    error "stow found files in $HOME that would be replaced, back them up or move them away and run the installer again"
+fi
+
+printf "%s\n" "$stow_output"
+
+if [[ -n $DRY_RUN ]]; then
+    success "Dry run finished, nothing was changed"
+    exit 0
+fi
 
 success "Thanks for installing, please report any issues to https://github.com/cloverinteractive/dotfiles/issues"
 info "Start a new shell to load your new env"
