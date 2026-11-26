@@ -92,7 +92,7 @@ Some configs need extra setup or have their own conventions, these are documente
 ## Developers
 
 We try to make development as simple as possible for [ourselves](https://github.com/cloverinteractive/dotfiles/graphs/contributors), therefore we've added
-in a `Dockerfile` and a `Containerfile` for running our scripts in an OCI container.
+in a `Containerfile` for running our scripts in an OCI container.
 
 If you wish to see how these dotfiles look/feel  without installing them in your system  or you wisht to contribute please consider installing 
 [podman](https://podman.io/getting-started/installation) or [docker](https://docs.docker.com/engine/install/) and giving this a try:
@@ -105,12 +105,17 @@ podman run --rm -it dotfiles # This will put you in the containers command promp
 
 # Docker instructions
 
-docker build . -t dotfiles # Will build a OCI image this may take a couple of minutes
+docker build -f Containerfile . -t dotfiles # Will build a OCI image this may take a couple of minutes
 docker run --rm -it dotfiles # This will put you in the containers command prompt
 ```
 
-Once in the container you'll have your current branch of dotfiles installed, if you need to install anything the test user in the container has `sudo.
-We try to keep both the `Containerfile` and `Dockerfile` pretty light, only installing the bare minimum and anything else that's needed and not readily
+There's a single `Containerfile` and no `Dockerfile`. Podman picks up `Containerfile` on its own, docker only looks for a
+`Dockerfile` by default so it needs `-f Containerfile`. Keeping one file means podman and docker always build the same image,
+and it avoids a `Dockerfile` symlink, which breaks on systems where git checks symlinks out as plain files (e.g. Windows
+without symlink support).
+
+Once in the container you'll have your current branch of dotfiles installed, if you need to install anything the test user in the container has `sudo`.
+We try to keep the `Containerfile` pretty light, only installing the bare minimum and anything else that's needed and not readily
 available in the container's distro package manager; the idea is to not add too many dependencies in order to ensure fast build times.
 
 As you can see podman's CLI is compatible with docker's, we recommend podman over docker for two main reasons:
