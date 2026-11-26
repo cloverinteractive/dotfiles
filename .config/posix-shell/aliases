@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Create color aliases
 if command -v dircolors >/dev/null 2>&1; then
   if [ -r ~/.dircolors ]; then

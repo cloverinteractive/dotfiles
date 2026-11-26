@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Configure fzf only in interactive shells.
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden --follow --glob "!.git/*"'
 

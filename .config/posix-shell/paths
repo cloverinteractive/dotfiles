@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Prepend a directory to $PATH unless it's already there, so nested shells don't
 # duplicate entries and $PATH never gets an empty (current directory) entry
 path_prepend() {
@@ -30,16 +31,16 @@ if [ -z "$JAVA_HOME" ] && [ -d /usr/lib/jvm ]; then
   JAVA_HOME_LATEST=$(find /usr/lib/jvm -mindepth 1 -maxdepth 1 -name 'java-*-openjdk*' 2>/dev/null | sort -V 2>/dev/null | tail -n 1)
 
   if [ -n "$JAVA_HOME_LATEST" ]; then
-    export JAVA_HOME=$JAVA_HOME_LATEST
+    export JAVA_HOME="$JAVA_HOME_LATEST"
   fi
 
   unset JAVA_HOME_LATEST
 fi
 
 # Access Android SDK
-export ANDROID_SDK_ROOT=$HOME/Android/Sdk
-export ANDROID_HOME=$ANDROID_SDK_ROOT
-export ANDROID_AVD_HOME=$HOME/.config/.android/avd
+export ANDROID_SDK_ROOT="$HOME/Android/Sdk"
+export ANDROID_HOME="$ANDROID_SDK_ROOT"
+export ANDROID_AVD_HOME="$HOME/.config/.android/avd"
 
 if [ -d "$ANDROID_SDK_ROOT" ]; then
   path_prepend "$ANDROID_SDK_ROOT/emulator"
