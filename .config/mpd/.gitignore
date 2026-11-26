@@ -3,3 +3,4 @@ database
 playlists/
 mpd.conf
 pid
+state

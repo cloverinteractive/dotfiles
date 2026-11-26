@@ -8,34 +8,22 @@ this config files are only of ncmpcpp and not for mpd.
 The config is mostly an appareance improvement, [here's](http://dotshare.it/dots/1077/) the original
 thanks to [bamburuncing](http://dotshare.it/~bamburuncing/).
 
-Here's how it looks for me ( I'm using the Solarized therminal theme colorscheme ).
+Here's how it looks for me ( I'm using the Solarized terminal theme colorscheme ).
 
 ![playlist](playlist.png)
 ![visualizer](visualizer.png)
 ![lyrics](lyrics.png)
 
-## Compiling
+## Installing
 
-If you want visualizer and clock support, and you're in a mac using homebrew you'll have to compile
-with the necessary flags for it.
-
-`brew install ncmpcpp --with-clock --with-visualizer`
+Homebrew's `ncmpcpp` is built with the visualizer and clock screens, `brew install ncmpcpp` is all you need.
+On Linux check `ncmpcpp --version` lists both under "optional screens compiled-in".
 
 ### Visualizer
 
-It's not enough to have visualizer support and `visualizer_fifo_path` configured, mpd needs to configure
-the visualizer `audio_output`.
-
-#### Choppy sound?
-
-You may wonder why this section is under the [visualizer](#visualizer) section, the reason is if you
-configure your visualizer `audio_output` in mpd, ncmpcpp will try to sync with mpd to get the visualizer
-data.
-
-`visualizer_sync_interval=30`
-
-30 is usually regarded as where the sane values start, however if you're experiencing choppy sound you
-can gradually take the `visualizer_sync_interval` value down, or disabling the visualizer altogether.
+It's not enough to have visualizer support and `visualizer_data_source` configured, mpd needs a matching
+`fifo` `audio_output`. The mpd configs in [.config/mpd](../mpd) define it as `my_fifo` writing to `/tmp/mpd.fifo`,
+which is what `visualizer_output_name` and `visualizer_data_source` point to.
 
 
 ## Documentation

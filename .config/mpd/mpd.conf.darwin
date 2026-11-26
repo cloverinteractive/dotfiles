@@ -50,7 +50,7 @@ pid_file			"~/.config/mpd/pid"
 # it was brought down. This setting is disabled by default and the server
 # state will be reset on server start up.
 #
-state_file			"~/.local/state/mpd/state"
+state_file			"~/.config/mpd/state"
 #
 # The location of the sticker database.  This is a database which
 # manages dynamic information attached to songs.
@@ -374,18 +374,11 @@ audio_output {
   mixer_type "software"
 }
 
-decoder {
-  plugin "mp4ff"
-  enabled "no"
-}
-
 audio_output {
   type "fifo"
   name "my_fifo"
   path "/tmp/mpd.fifo"
   format "44100:16:2"
-  auto_resample "no"
-  use_mmap "yes"
 }
 
 # Normalization automatic volume adjustments ##################################
