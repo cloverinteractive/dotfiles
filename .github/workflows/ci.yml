@@ -8,13 +8,120 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - name: Lint install script
-        run: shellcheck install
+      - name: Lint install script and standalone shell files
+        run: shellcheck -x install .bashrc .xprofile .config/art/thisisfine.sh .config/i3/scripts/public_ip.sh
 
       # Lints every shell file in the directory, -x lets each file see what profile and
       # the other files define
       - name: Lint posix-shell
         run: find .config/posix-shell -maxdepth 1 -type f ! -name '*.md' ! -name '*.png' -print0 | xargs -0 shellcheck -x
+
+  # Each tool parses its own config and fails on unknown options or syntax errors
+  configs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y i3-wm tmux zsh
+
+      - name: bash and zsh syntax
+        run: |
+          bash -n .bashrc
+          zsh -n .config/zsh/.zshrc
+
+      - name: git config
+        run: git config -f .config/git/config --list > /dev/null
+
+      # Loading the file at server start ignores errors, source-file reports them
+      - name: tmux config
+        run: tmux -L ci -f /dev/null new-session -d \; source-file .config/tmux/tmux.conf
+
+      - name: i3 config
+        run: i3 -C -c .config/i3/config
+
+  stylua:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: JohnnyMorganz/stylua-action@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: 2.5.2
+          args: --check .config/nvim
+
+  # Scans the whole history, .gitleaksignore lists findings that were reviewed
+  gitleaks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar xz -C /usr/local/bin gitleaks
+      - name: Scan for secrets
+        run: gitleaks git --no-banner --redact .
+
+  # Installs the plugins pinned in lazy-lock.json, then starts nvim and fails on any error
+  nvim:
+    runs-on: ubuntu-latest
+
+    env:
+      XDG_CONFIG_HOME: ${{ github.workspace }}/.config
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install neovim and tree-sitter
+        run: |
+          curl -fsSL https://github.com/neovim/neovim/releases/download/stable/nvim-linux-x86_64.tar.gz | sudo tar xz -C /opt
+          echo /opt/nvim-linux-x86_64/bin >> "$GITHUB_PATH"
+          npm install -g tree-sitter-cli
+
+      - name: Restore plugins
+        run: nvim --headless "+Lazy! restore" +qa
+
+      - name: Start without errors
+        working-directory: .config/nvim
+        run: nvim --headless init.lua -c "luafile ${{ github.workspace }}/.github/scripts/nvim-check.lua"
+
+  # Installs into an empty home on both platforms and checks the links
+  install:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install stow
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            brew install stow
+          else
+            sudo apt-get update && sudo apt-get install -y stow
+          fi
+
+      - name: Dry run
+        run: |
+          mkdir -p "$RUNNER_TEMP/home"
+          HOME="$RUNNER_TEMP/home" ./install -s -n
+
+      - name: Install
+        run: HOME="$RUNNER_TEMP/home" ./install -s
+
+      - name: Check links
+        run: |
+          cd "$RUNNER_TEMP/home"
+          for path in .bashrc .xprofile .config/nvim .config/git .config/mopidy .config/mpd/mpd.conf; do
+            test -e "$path" || { echo "missing $path"; exit 1; }
+          done
+          for path in README.md install Containerfile .gitleaksignore .shellcheckrc .github; do
+            test ! -e "$path" || { echo "$path should not be linked"; exit 1; }
+          done
 
   xmonad:
     runs-on: ubuntu-latest
@@ -29,7 +136,7 @@ jobs:
           sudo apt install -y libx11-dev libxft-dev libxinerama-dev libxrandr-dev libxss-dev haskell-stack
 
       - name: Fetch xmonad and xmonad-contrib
-        run: | 
+        run: |
           cd .config/xmonad
           git clone --branch v0.18.0 https://github.com/xmonad/xmonad
           git clone --branch v0.18.1 https://github.com/xmonad/xmonad-contrib
