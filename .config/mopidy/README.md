@@ -12,8 +12,16 @@ plays from Navidrome.
 
 ## Installing
 
-Mopidy needs [Mopidy-MPD](https://github.com/mopidy/mopidy-mpd) and [Mopidy-Subidy](https://github.com/Prior99/mopidy-subidy).
-Installing them next to `mopidy` with nix isn't enough because mopidy wouldn't find them, so wrap mopidy with both:
+Install `mopidy` with the [Mopidy-MPD](https://github.com/mopidy/mopidy-mpd) and
+[Mopidy-Subidy](https://github.com/Prior99/mopidy-subidy) extensions from your package manager, or with pip
+(`Mopidy`, `Mopidy-MPD`, `Mopidy-Subidy`).
+
+`mopidy --config ~/.config/mopidy deps` should list both extensions.
+
+### Nix
+
+Installing the extensions next to `mopidy` with nix isn't enough because mopidy wouldn't find them, so wrap mopidy
+with both:
 
 ```sh
 nix-env -iE '_: with import <nixpkgs> {}; let
@@ -30,10 +38,6 @@ in runCommand "mopidy-with-extensions" { nativeBuildInputs = [ makeWrapper ]; } 
 
 If plain `mopidy` is already in your profile, the install fails with a conflict on `bin/mopidy`. Remove it first with
 `nix-env -e mopidy`, the wrapped one already includes it.
-
-With other package managers install `mopidy`, `mopidy-mpd` and `mopidy-subidy` (pip: `Mopidy-MPD`, `Mopidy-Subidy`).
-
-`mopidy --config ~/.config/mopidy deps` should list both extensions.
 
 ## Server and login
 
