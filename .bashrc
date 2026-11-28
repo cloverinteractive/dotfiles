@@ -1,5 +1,7 @@
+# shellcheck shell=bash
 export SHELL=bash
 
+# shellcheck source=.config/posix-shell/profile
 source ~/.config/posix-shell/profile
 
 shopt -s histappend

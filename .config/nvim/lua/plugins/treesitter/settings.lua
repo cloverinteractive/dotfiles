@@ -27,7 +27,10 @@ end
 ---@param buf integer
 ---@param lang string
 local function attach(buf, lang)
-    if not vim.api.nvim_buf_is_valid(buf) or not pcall(vim.treesitter.start, buf) then
+    if
+        not vim.api.nvim_buf_is_valid(buf)
+        or not pcall(vim.treesitter.start, buf)
+    then
         return
     end
 

@@ -4,4 +4,6 @@ Containerfile
 .gitattributes
 .github
 .gitignore
+.gitleaksignore
+.shellcheckrc
 install

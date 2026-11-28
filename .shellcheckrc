@@ -1,0 +1,2 @@
+# Only lint what's in this repo, don't report system files a script sources
+disable=SC1091
