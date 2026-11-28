@@ -49,3 +49,7 @@ set.concealcursor = "nc"
 
 -- views can only be fully collapsed with the global statusline
 vim.opt.laststatus = 3
+
+-- Per-project overrides from a .nvim.lua in the cwd (e.g. LSP settings).
+-- Neovim prompts to trust new or changed files; see :help trust.
+set.exrc = true
