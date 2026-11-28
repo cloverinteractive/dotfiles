@@ -36,6 +36,9 @@ if command -v podman >/dev/null 2>&1; then
   alias docker=podman
 fi
 
+# ncmpcpp on mopidy, which streams from Navidrome
+alias ncmpcpp-navidrome="ncmpcpp -p 6601"
+
 # What services are listening for connections
 alias listening="lsof -Pan -iTCP -sTCP:listen"
 

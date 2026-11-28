@@ -31,4 +31,10 @@ if command -v mpd >/dev/null 2>&1 && ! pgrep -x mpd >/dev/null 2>&1; then
     mpd "$XDG_CONFIG_HOME/mpd/mpd.conf"
 fi
 
+# Start mopidy for Navidrome once its secrets.conf exists and port 6601 is free
+if command -v mopidy >/dev/null 2>&1 && [ -f "$XDG_CONFIG_HOME/mopidy/secrets.conf" ] &&
+    ! nc -z 127.0.0.1 6601 >/dev/null 2>&1; then
+    (mopidy --config "$XDG_CONFIG_HOME/mopidy" >/dev/null 2>&1 &)
+fi
+
 # vim: set ft=sh:

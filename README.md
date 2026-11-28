@@ -83,6 +83,7 @@ To get most of these dotfiles we recommend installing these packages
 Some configs need extra setup or have their own conventions, these are documented next to the config itself:
 
 * [git](.config/git/README.md): where to put your identity so it never gets checked in
+* [mopidy](.config/mopidy/README.md): stream from Navidrome in ncmpcpp, server and login stay untracked
 * [ncmpcpp](.config/ncmpcpp/README.md)
 * [nvim](.config/nvim/README.md)
 * [posix-shell](.config/posix-shell/README.md): shared bash/zsh aliases, paths and environment
