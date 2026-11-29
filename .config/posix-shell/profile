@@ -18,6 +18,13 @@ if [ -f "$POSIX_SHELL_DIR/paths" ]; then
   . "$POSIX_SHELL_DIR/paths"
 fi
 
+# Setup development environment. It adds nix and ghcup to $PATH, so it loads
+# before prompt and aliases, which look for tools installed there (starship, nvim).
+if [ -f "$POSIX_SHELL_DIR/environments" ]; then
+  # shellcheck source=environments
+  . "$POSIX_SHELL_DIR/environments"
+fi
+
 # Update PS1 and PROMPT_COMMAND
 if [ -f "$POSIX_SHELL_DIR/prompt" ]; then
   # shellcheck source=prompt
@@ -28,12 +35,6 @@ fi
 if [ -f "$POSIX_SHELL_DIR/aliases" ]; then
   # shellcheck source=aliases
   . "$POSIX_SHELL_DIR/aliases"
-fi
-
-# Setup development environment
-if [ -f "$POSIX_SHELL_DIR/environments" ]; then
-  # shellcheck source=environments
-  . "$POSIX_SHELL_DIR/environments"
 fi
 
 # Load extras after everything else

@@ -41,6 +41,23 @@ Relative directories such as `./bin` are never added, so a project you `cd` into
 If you need to change `$PATH` do so in `.config/posix-shell/paths` using `path_prepend`, it skips directories that are already in `$PATH`
 so nested shells don't add duplicates.
 
+#### macOS and path_helper
+
+Login shells on macOS run `path_helper` from `/etc/zprofile` (zsh) or `/etc/profile` (bash). It rebuilds `$PATH` with the
+directories in `/etc/paths` and `/etc/paths.d/*` first, and moves everything that was already in `$PATH` behind them. Changes
+made before it runs, such as in `~/.zshenv`, end up behind the system directories. `paths` loads after it, so its changes
+keep their place.
+
+## Testing changes
+
+tmux panes inherit `$PATH` from the tmux server, so they can hide problems a new terminal tab would show. Test from a new
+tab, or from an empty environment:
+
+```sh
+env -i HOME="$HOME" TERM="$TERM" zsh -l -i
+env -i HOME="$HOME" TERM="$TERM" bash -i
+```
+
 ## Checkout what's listening
 
 Our bash config includes a `listening` alias that shows what is listening and in what port here's how it looks:
