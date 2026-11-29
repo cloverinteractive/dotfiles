@@ -42,6 +42,14 @@ jobs:
       - name: i3 config
         run: i3 -C -c .config/i3/config
 
+      # mpd doesn't create missing directories, so every file it writes must be
+      # under ~/.config/mpd, which install links into place
+      - name: mpd paths
+        run: |
+          bad=$(grep -HE '^\s*(db_file|log_file|pid_file|state_file|sticker_file|playlist_directory)\s' .config/mpd/mpd.conf.* \
+            | grep -vE '"(~/\.config/mpd/[^"]*|syslog)"' || true)
+          if [ -n "$bad" ]; then echo "mpd writes outside ~/.config/mpd:"; echo "$bad"; exit 1; fi
+
   stylua:
     runs-on: ubuntu-latest
 

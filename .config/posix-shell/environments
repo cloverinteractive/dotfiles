@@ -3,7 +3,6 @@ GHCUP_ENV=$HOME/.ghcup/env
 NIX_PROFILE_USER=$HOME/.nix-profile/etc/profile.d/nix.sh
 NIX_PROFILE_SYSTEM=/nix/var/nix/profiles/default/etc/profile.d/nix.sh
 NIX_DAEMON_SYSTEM=/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-UNAME=$(uname)
 
 if command -v fnm >/dev/null 2>&1; then
   eval "$(fnm env --use-on-cd)"
@@ -63,11 +62,17 @@ export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_STATE_HOME="$HOME/.local/state"
 export XDG_CACHE_HOME="$HOME/.cache"
 
-# Usually set by the login session, only fill it in when the directory exists
-if [ "$UNAME" = "Linux" ] && [ -z "$XDG_RUNTIME_DIR" ] && [ -d "/run/user/$(id -u)" ]; then
-  XDG_RUNTIME_DIR="/run/user/$(id -u)"
-  export XDG_RUNTIME_DIR
-fi
+# Usually set by the login session, only fill it in when the directory exists.
+# bash and zsh set $OSTYPE, which saves running uname on every shell. Shells
+# that don't set it (dash) fall back to uname.
+case "${OSTYPE:-$(uname -s)}" in
+  linux* | Linux*)
+    if [ -z "$XDG_RUNTIME_DIR" ] && [ -d "/run/user/$(id -u)" ]; then
+      XDG_RUNTIME_DIR="/run/user/$(id -u)"
+      export XDG_RUNTIME_DIR
+    fi
+    ;;
+esac
 
 export ACKRC="$XDG_CONFIG_HOME/ack/ackrc"
 export PSQLRC="$XDG_CONFIG_HOME/pg/psqlrc"
