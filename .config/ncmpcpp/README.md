@@ -22,12 +22,8 @@ On Linux check `ncmpcpp --version` lists both under "optional screens compiled-i
 ### Nix
 
 nixpkgs builds `ncmpcpp` without the visualizer, so the config fails to load with
-`invalid value: spectrum` for `visualizer_type`. Install it with the visualizer enabled instead, this builds
-ncmpcpp from source:
-
-```sh
-nix-env -iE '_: (import <nixpkgs> {}).ncmpcpp.override { visualizerSupport = true; }'
-```
+`invalid value: spectrum` for `visualizer_type`. The [flake](../../flake.nix) builds it from source with the visualizer
+enabled, see [tools through nix](../../README.md#tools-through-nix-optional) to install it.
 
 `ncmpcpp --version` should list `visualizer` under "optional screens compiled-in" and `fftw` under
 "built with support for".

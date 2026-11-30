@@ -127,7 +127,7 @@ jobs:
           for path in .bashrc .xprofile .config/nvim .config/git .config/mopidy .config/mpd/mpd.conf; do
             test -e "$path" || { echo "missing $path"; exit 1; }
           done
-          for path in README.md install Containerfile .gitleaksignore .shellcheckrc .github; do
+          for path in README.md install Containerfile flake.nix flake.lock .gitleaksignore .shellcheckrc .github; do
             test ! -e "$path" || { echo "$path should not be linked"; exit 1; }
           done
 

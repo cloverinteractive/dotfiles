@@ -50,6 +50,26 @@ stow -d .config/bash -t .config
 
 When doing this keep in mind that uninstalling can also get tricky and you'll need to remember how you linked your configs.
 
+### Tools through nix (optional)
+
+Nix isn't required, the installer only links configs and works the same without it. If you have nix with flakes enabled,
+[flake.nix](flake.nix) can install the tools these dotfiles configure into your user profile. It only installs programs,
+the installer still links the configs and every tool reads them from `~/.config`:
+
+```bash
+nix profile add ~/.dotfiles#dotfiles   # install
+nix profile upgrade dotfiles           # rebuild after changing flake.nix or flake.lock
+nix profile remove dotfiles            # uninstall
+```
+
+* Nix only sees files tracked by git in a flake, `git add` changes to `flake.nix` before installing or upgrading.
+* `nix flake update` moves nixpkgs to its latest commit, commit `flake.lock` so every machine builds the same versions.
+* If your profile already has one of these tools the install fails with a file conflict, remove it first with
+  `nix profile remove <name>`.
+* Neovim plugins are still managed by lazy.nvim, and LSP servers, linters and formatters by mason. Nix only provides
+  the editor and the tools it calls that mason doesn't install.
+* X11 tools (xmonad, i3, dunst, picom) aren't included, nor is kitty on Linux, install those from your distro.
+
 ## Uninstall
 
 To uninstall you can do `stow -D .` from your `.dotifles` directory and that will unlink all the files from that directory.
@@ -114,6 +134,14 @@ There's a single `Containerfile` and no `Dockerfile`. Podman picks up `Container
 `Dockerfile` by default so it needs `-f Containerfile`. Keeping one file means podman and docker always build the same image,
 and it avoids a `Dockerfile` symlink, which breaks on systems where git checks symlinks out as plain files (e.g. Windows
 without symlink support).
+
+To also try the [nix tools](#tools-through-nix-optional), build the `dotfiles-nix` target. It's the same image with nix
+and the flake's tools on top, ncmpcpp builds from source so the first build takes a while:
+
+```bash
+podman build --target dotfiles-nix . -t dotfiles-nix
+docker build --target dotfiles-nix -f Containerfile . -t dotfiles-nix
+```
 
 Once in the container you'll have your current branch of dotfiles installed, if you need to install anything the test user in the container has `sudo`.
 We try to keep the `Containerfile` pretty light, only installing the bare minimum and anything else that's needed and not readily

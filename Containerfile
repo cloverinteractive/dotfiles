@@ -1,6 +1,6 @@
 # Test image for the dotfiles, see the Developers section of the README for podman and
 # docker build commands.
-FROM docker.io/ubuntu:rolling
+FROM docker.io/ubuntu:rolling AS dotfiles
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV USER=test
@@ -59,7 +59,7 @@ RUN curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs \
 
 RUN git clone https://github.com/b3nj5m1n/xdg-ninja.git
 
-COPY --chown=test:test .bashrc .xprofile .stow-local-ignore install /home/test/.dotfiles/
+COPY --chown=test:test .bashrc .xprofile .stow-local-ignore flake.nix flake.lock install /home/test/.dotfiles/
 COPY --chown=test:test .config /home/test/.dotfiles/.config
 
 WORKDIR /home/test/.dotfiles
@@ -68,3 +68,22 @@ RUN ./install -s
 WORKDIR /home/test
 
 CMD ["bash"]
+
+# Optional, the same image plus nix and the flake's tools. Build it with --target dotfiles-nix.
+# - Only /nix is copied from the pinned nix image: nix itself, its store and its database.
+#   This stage is still built on the Ubuntu stage above. Owned by the test user it's a
+#   single user install, no daemon or root needed.
+# - Flakes are enabled by .config/nix/nix.conf, linked by the install above.
+# - The build sandbox needs namespaces most container runtimes don't allow, so it's off.
+# - .dotfiles isn't a git checkout here, so nix reads the flake as a plain directory and
+#   uncommitted changes are built too.
+FROM dotfiles AS dotfiles-nix
+
+COPY --from=docker.io/nixos/nix:2.35.2 --chown=test:test /nix /nix
+
+ENV PATH="/nix/var/nix/profiles/default/bin:$PATH"
+
+RUN nix profile add --option sandbox false /home/test/.dotfiles#dotfiles
+
+# The last stage is what a build without --target produces, keep it the plain image
+FROM dotfiles
