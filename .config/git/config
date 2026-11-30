@@ -23,13 +23,11 @@
     bs = bisect skip
     clean-remote = !git branch -r --merged main | grep -v main | sed -e 's/\\// :/g' | xargs -n2 git push
 [push]
-    default = tracking
+    default = upstream
 [mergetool]
     keepBackup = false
-[mergetool "fugitive"]
-    cmd = vim -gf -c \"Gdiff\" \"$MERGED\"
 [merge]
-    tool = fugitive
+    tool = nvimdiff
 [diff]
 	tool = nvimdiff
 [difftool]

@@ -1,50 +1,68 @@
+# shellcheck shell=bash
+# Prepend a directory to $PATH unless it's already there, so nested shells don't
+# duplicate entries and $PATH never gets an empty (current directory) entry
+path_prepend() {
+  case ":$PATH:" in
+    *":$1:"*) ;;
+    *) PATH="$1${PATH:+:$PATH}" ;;
+  esac
+}
+
 # Access rbenv if installed
-if [[ -d $HOME/.rbenv ]]; then
-  TMP_PATH=$HOME/.rbenv/bin:$TMP_PATH
+if [ -d "$HOME/.rbenv" ]; then
+  path_prepend "$HOME/.rbenv/bin"
 fi
 
 # Setup PYENV_ROOT if pyenv is installed
-if [[ -d $HOME/.pyenv ]]; then
+if [ -d "$HOME/.pyenv" ]; then
   PYENV_ROOT=$HOME/.pyenv
-  TMP_PATH=$PYENV_ROOT/bin:$TMP_PATH
+  path_prepend "$PYENV_ROOT/bin"
 
   export PYENV_ROOT
 fi
 
 # Access fnm if installed
-if [[ -d $HOME/.fnm ]]; then
-  TMP_PATH=$HOME/.fnm:$TMP_PATH
+if [ -d "$HOME/.fnm" ]; then
+  path_prepend "$HOME/.fnm"
 fi
 
-# Check for openjdk 11
-if [[ -d /usr/lib/jvm/java-11-openjdk-amd64 ]]; then
-  export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+# Use the latest installed OpenJDK unless JAVA_HOME is already set
+if [ -z "$JAVA_HOME" ] && [ -d /usr/lib/jvm ]; then
+  JAVA_HOME_LATEST=$(find /usr/lib/jvm -mindepth 1 -maxdepth 1 -name 'java-*-openjdk*' 2>/dev/null | sort -V 2>/dev/null | tail -n 1)
+
+  if [ -n "$JAVA_HOME_LATEST" ]; then
+    export JAVA_HOME="$JAVA_HOME_LATEST"
+  fi
+
+  unset JAVA_HOME_LATEST
 fi
 
 # Access Android SDK
-export ANDROID_SDK_ROOT=$HOME/Android/Sdk
-export ANDROID_HOME=$ANDROID_SDK_ROOT
-export ANDROID_AVD_HOME=$HOME/.config/.android/avd
+export ANDROID_SDK_ROOT="$HOME/Android/Sdk"
+export ANDROID_HOME="$ANDROID_SDK_ROOT"
+export ANDROID_AVD_HOME="$HOME/.config/.android/avd"
 
-if [[ -d $ANDROID_SDK_ROOT ]]; then
-  TMP_PATH=$ANDROID_SDK_ROOT/emulator:$TMP_PATH
-  TMP_PATH=$ANDROID_SDK_ROOT/platform-tools:$TMP_PATH
+if [ -d "$ANDROID_SDK_ROOT" ]; then
+  path_prepend "$ANDROID_SDK_ROOT/emulator"
+  path_prepend "$ANDROID_SDK_ROOT/platform-tools"
 fi
 
 # Access go binaries if installed
-if [[ -d /usr/local/go ]]; then
-  TMP_PATH=/usr/local/go/bin:$TMP_PATH
+if [ -d /usr/local/go ]; then
+  path_prepend /usr/local/go/bin
 fi
 
 # Access rust binaries if any
-if [[ -d $HOME/.cargo ]]; then
-  TMP_PATH=$HOME/.cargo/env:$TMP_PATH
-  TMP_PATH=$HOME/.cargo/bin:$TMP_PATH
+if [ -d "$HOME/.cargo" ]; then
+  path_prepend "$HOME/.cargo/bin"
 fi
 
-# Access local and relative binaries
-TMP_PATH=./bin:$HOME/.local/bin:$HOME/bin:$TMP_PATH
+# Access local binaries
+path_prepend "$HOME/bin"
+path_prepend "$HOME/.local/bin"
 
-export PATH=$TMP_PATH:$PATH
+export PATH
+
+unset -f path_prepend
 
 # vim: set ft=sh:

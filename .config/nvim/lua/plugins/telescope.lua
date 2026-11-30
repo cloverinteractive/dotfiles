@@ -3,8 +3,7 @@ return {
     version = "*",
     dependencies = {
         "nvim-lua/plenary.nvim",
-        "nvim-telescope/telescope-fzf-native.nvim",
-        build = "make",
+        { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
     },
     -- tag = "0.1.8",
     keys = {
@@ -35,4 +34,9 @@ return {
         },
     },
     opts = {},
+    config = function(_, opts)
+        local telescope = require("telescope")
+        telescope.setup(opts)
+        telescope.load_extension("fzf")
+    end,
 }

@@ -6,8 +6,7 @@ return {
         "nvim-telescope/telescope.nvim",
     },
     opts = function()
-        require("alpha")
-        require("alpha.term")
+        local art = require("plugins.alpha.art")
         local dashboard = require("alpha.themes.dashboard")
 
         dashboard.section.buttons.val = {
@@ -46,21 +45,26 @@ return {
             button.opts.hl_shortcut = "AlphaShortcut"
         end
 
-        local width = 46
-        local height = 25 -- two pixels per vertical space
+        local lines, highlights = art.load(
+            (vim.env.XDG_CONFIG_HOME or (vim.env.HOME .. "/.config"))
+                .. "/art/thisisfine.sh"
+        )
+        local picture = {
+            type = "text",
+            val = lines or {},
+            opts = { position = "center", hl = highlights },
+        }
 
-        dashboard.section.terminal.command = "cat | "
-            .. os.getenv("XDG_CONFIG_HOME")
-            .. "/art/thisisfine.sh"
-        dashboard.section.terminal.width = width
-        dashboard.section.terminal.height = height
-        dashboard.section.terminal.opts.redraw = true
+        vim.api.nvim_create_autocmd("ColorScheme", {
+            group = vim.api.nvim_create_augroup("AlphaArt", { clear = true }),
+            callback = art.restore_highlights,
+        })
 
         dashboard.section.header.val = "  𝕟 𝕖 𝕠 𝕧 𝕚 𝕞  "
 
         dashboard.config.layout = {
             { type = "padding", val = 1 },
-            dashboard.section.terminal,
+            picture,
             { type = "padding", val = 5 },
             dashboard.section.header,
             { type = "padding", val = 2 },

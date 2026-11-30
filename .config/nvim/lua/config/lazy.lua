@@ -21,6 +21,8 @@ require("lazy").setup({
         { import = "plugins.org" },
     },
     checker = { enabled = true },
+    -- No plugin needs luarocks
+    rocks = { enabled = false },
     defaults = {
         lazy = false,
         version = false,

@@ -15,19 +15,14 @@ return {
             desc = "Floating Terminal",
         },
         {
-            "[e",
+            "]e",
             "<cmd>Lspsaga diagnostic_jump_next<cr>",
             desc = "Lspsaga Next Diagnostic",
         },
         {
-            "]e",
+            "[e",
             "<cmd>Lspsaga diagnostic_jump_prev<cr>",
             desc = "Lspsaga Prev Diagnostic",
-        },
-        {
-            "K",
-            "<cmd>Lspsaga hover_doc<cr>",
-            desc = "Lspsaga Hover Doc",
         },
         {
             "<space>lf",

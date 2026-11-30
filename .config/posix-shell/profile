@@ -1,31 +1,48 @@
-# Create this file to load extras before
-if [ -f $HOME/.config/posix-shell/before ]; then
-  . $HOME/.config/posix-shell/before
+# shellcheck shell=bash
+# shellcheck source-path=SCRIPTDIR
+#
+# Entry point for bash and zsh, loads every file in this directory in order.
+# The source directives below tell shellcheck where each file lives.
+
+POSIX_SHELL_DIR="$HOME/.config/posix-shell"
+
+# Create this file to load extras before, it's not tracked
+if [ -f "$POSIX_SHELL_DIR/before" ]; then
+  # shellcheck source=/dev/null
+  . "$POSIX_SHELL_DIR/before"
 fi
 
 # Update $PATH
-if [ -f $HOME/.config/posix-shell/paths ]; then
-  . $HOME/.config/posix-shell/paths
+if [ -f "$POSIX_SHELL_DIR/paths" ]; then
+  # shellcheck source=paths
+  . "$POSIX_SHELL_DIR/paths"
+fi
+
+# Setup development environment. It adds nix and ghcup to $PATH, so it loads
+# before prompt and aliases, which look for tools installed there (starship, nvim).
+if [ -f "$POSIX_SHELL_DIR/environments" ]; then
+  # shellcheck source=environments
+  . "$POSIX_SHELL_DIR/environments"
 fi
 
 # Update PS1 and PROMPT_COMMAND
-if [ -f $HOME/.config/posix-shell/prompt ]; then
-  . $HOME/.config/posix-shell/prompt
+if [ -f "$POSIX_SHELL_DIR/prompt" ]; then
+  # shellcheck source=prompt
+  . "$POSIX_SHELL_DIR/prompt"
 fi
 
 # Load command aliases
-if [ -f $HOME/.config/posix-shell/aliases ]; then
-  . $HOME/.config/posix-shell/aliases
+if [ -f "$POSIX_SHELL_DIR/aliases" ]; then
+  # shellcheck source=aliases
+  . "$POSIX_SHELL_DIR/aliases"
 fi
 
-# Setup development environment
-if [ -f $HOME/.config/posix-shell/environments ]; then
-  . $HOME/.config/posix-shell/environments
+# Load extras after everything else
+if [ -f "$POSIX_SHELL_DIR/after" ]; then
+  # shellcheck source=after
+  . "$POSIX_SHELL_DIR/after"
 fi
 
-# Create this file to load extras after
-if [ -f $HOME/.config/posix-shell/after ]; then
-  . $HOME/.config/posix-shell/after
-fi
+unset POSIX_SHELL_DIR
 
 # vim: set filetype=sh:

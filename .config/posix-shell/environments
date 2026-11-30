@@ -1,38 +1,35 @@
-FNM_PATH=$(which fnm)
+# shellcheck shell=bash
 GHCUP_ENV=$HOME/.ghcup/env
 NIX_PROFILE_USER=$HOME/.nix-profile/etc/profile.d/nix.sh
 NIX_PROFILE_SYSTEM=/nix/var/nix/profiles/default/etc/profile.d/nix.sh
 NIX_DAEMON_SYSTEM=/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-NVIM_PATH=$(which nvim)
-PYENV_PATH=$(which pyenv)
-QT5CT_PATH=$(which qt5ct)
-UNAME=$(uname)
 
-if [[ -x $FNM_PATH ]]; then
+if command -v fnm >/dev/null 2>&1; then
   eval "$(fnm env --use-on-cd)"
 fi
 
-if [[ -x $PYENV_PATH ]]; then
+if command -v pyenv >/dev/null 2>&1; then
   eval "$(pyenv init -)"
+  # Prints nothing when the pyenv-virtualenv plugin isn't installed
+  eval "$(pyenv virtualenv-init - 2>/dev/null)"
 fi
 
-if [[ -f $GHCUP_ENV ]]; then
-  source $GHCUP_ENV
+if [ -f "$GHCUP_ENV" ]; then
+  # shellcheck source=/dev/null
+  . "$GHCUP_ENV"
 fi
 
-if [[ -x $PYENV_PATH ]]; then
-  eval "$(pyenv init -)"
-  eval "$(pyenv virtualenv-init -)"
+if [ -f "$NIX_PROFILE_USER" ]; then
+  # shellcheck source=/dev/null
+  . "$NIX_PROFILE_USER"
+elif [ -f "$NIX_PROFILE_SYSTEM" ]; then
+  # shellcheck source=/dev/null
+  . "$NIX_DAEMON_SYSTEM"
+  # shellcheck source=/dev/null
+  . "$NIX_PROFILE_SYSTEM"
 fi
 
-if [[ -f $NIX_PROFILE_USER ]]; then
-  source $NIX_PROFILE_USER
-elif [[ -f $NIX_PROFILE_SYSTEM ]]; then
-  source $NIX_DAEMON_SYSTEM
-  source $NIX_PROFILE_SYSTEM
-fi
-
-if [[ -x QT5CT_PATH ]]; then
+if command -v qt5ct >/dev/null 2>&1; then
   export QT_QPA_PLATFORMTHEME=qt5ct
 else
   export QT_STYLE_OVERRIDE=gtk2
@@ -40,10 +37,12 @@ fi
 
 export PYTHONIOENCODING=UTF-8
 
-# Set editor
-if [[ -x $NVIM_PATH ]]; then
-  export EDITOR=$NVIM_PATH
-  export VISUAL=$NVIM_PATH
+# Set editor, after nix and the other environments above have updated $PATH
+NVIM_PATH=$(command -v nvim)
+
+if [ -n "$NVIM_PATH" ]; then
+  export EDITOR="$NVIM_PATH"
+  export VISUAL="$NVIM_PATH"
   export GIT_EDITOR="$NVIM_PATH -f"
   export VIMINIT=""
 fi
@@ -63,13 +62,30 @@ export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_STATE_HOME="$HOME/.local/state"
 export XDG_CACHE_HOME="$HOME/.cache"
 
-if [[ "$UNAME" == "Linux" ]]; then
-  export XDG_RUNTIME_DIR="/run/user/$UID"
-fi
+# Usually set by the login session, only fill it in when the directory exists.
+# bash and zsh set $OSTYPE, which saves running uname on every shell. Shells
+# that don't set it (dash) fall back to uname.
+case "${OSTYPE:-$(uname -s)}" in
+  linux* | Linux*)
+    if [ -z "$XDG_RUNTIME_DIR" ] && [ -d "/run/user/$(id -u)" ]; then
+      XDG_RUNTIME_DIR="/run/user/$(id -u)"
+      export XDG_RUNTIME_DIR
+    fi
+    ;;
+esac
 
 export ACKRC="$XDG_CONFIG_HOME/ack/ackrc"
 export PSQLRC="$XDG_CONFIG_HOME/pg/psqlrc"
 export XINITRC="$XDG_CONFIG_HOME/X11/xinitrc"
-export TERM="screen-256color"
+
+# Terminals and tmux set TERM themselves. urxvt is configured as rxvt-unicode
+# (88 colors), so upgrade it to a 256 color terminfo that is installed.
+if [ "$TERM" = "rxvt-unicode" ]; then
+  if command -v infocmp >/dev/null 2>&1 && infocmp rxvt-unicode-256color >/dev/null 2>&1; then
+    export TERM=rxvt-unicode-256color
+  else
+    export TERM=screen-256color
+  fi
+fi
 
 # vim: set ft=sh:

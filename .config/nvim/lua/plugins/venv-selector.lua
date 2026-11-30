@@ -2,21 +2,9 @@ return {
     "linux-cultist/venv-selector.nvim",
     dependencies = {
         "neovim/nvim-lspconfig",
-        {
-            "nvim-telescope/telescope.nvim",
-            branch = "0.1.x",
-            dependencies = { "nvim-lua/plenary.nvim" },
-        },
+        "nvim-telescope/telescope.nvim",
         "mfussenegger/nvim-dap",
-        {
-            "mfussenegger/nvim-dap-python",
-            build = {
-                type = "builtin",
-                copy_directories = {
-                    "doc",
-                },
-            },
-        }, -- optional
+        "mfussenegger/nvim-dap-python", -- optional
         "ibhagwan/fzf-lua", -- optional
     },
     ft = "python", -- Load when opening Python files

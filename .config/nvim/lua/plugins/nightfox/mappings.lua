@@ -7,9 +7,9 @@ end
 local utils = require("plugins.nightfox.utils")
 
 utils.setup(utils, {
-    dark_theme = "nordfox",
-    default_theme = "nordfox",
-    light_theme = "dawnfox",
+    dark_theme = "nightfox",
+    default_theme = "nightfox",
+    light_theme = "dayfox",
     themes = {
         "nightfox",
         "dawnfox",

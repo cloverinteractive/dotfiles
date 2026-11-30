@@ -14,9 +14,7 @@ export XDG_STATE_HOME="$HOME/.local/state"
 export XDG_CACHE_HOME="$HOME/.cache"
 export XDG_RUNTIME_DIR="/run/user/$UID"
 
-TMP_PATH=./bin:$HOME/.local/bin:$HOME/bin:$TMP_PATH
-
-export PATH=$TMP_PATH:$PATH
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
 ```
 
 This will ensure that when you start your DE/WM it will look up for config file and binaries in the XDG paths (`$HOME/.config/xmonad` and `$HOME/.config/xmobar` in
@@ -31,14 +29,34 @@ in `aliases` and path changes go in `paths` and so on
 
 ### $PATH
 
-We always put `./bin` and `$HOME/bin` at the begining of `$PATH`.
+We always put `$HOME/.local/bin` and `$HOME/bin` at the beginning of `$PATH`.
 
 ```bash
-export PATH=./bin:$HOME/bin:$PATH
+export PATH=$HOME/.local/bin:$HOME/bin:$PATH
 ```
 
-The idea is that you can just put any script into any bin folder and the home folder and the shell will know to look there or `$HOME/bin` before trying
-your system `bin` or other path. If you need to change `$PATH` it is recommended that you do so at in `.config/posix-shell/paths`.
+The idea is that you can put any script into either folder and the shell will find it there before trying your system `bin` or any other path.
+Relative directories such as `./bin` are never added, so a project you `cd` into can't replace commands like `git` or `ls`.
+
+If you need to change `$PATH` do so in `.config/posix-shell/paths` using `path_prepend`, it skips directories that are already in `$PATH`
+so nested shells don't add duplicates.
+
+#### macOS and path_helper
+
+Login shells on macOS run `path_helper` from `/etc/zprofile` (zsh) or `/etc/profile` (bash). It rebuilds `$PATH` with the
+directories in `/etc/paths` and `/etc/paths.d/*` first, and moves everything that was already in `$PATH` behind them. Changes
+made before it runs, such as in `~/.zshenv`, end up behind the system directories. `paths` loads after it, so its changes
+keep their place.
+
+## Testing changes
+
+tmux panes inherit `$PATH` from the tmux server, so they can hide problems a new terminal tab would show. Test from a new
+tab, or from an empty environment:
+
+```sh
+env -i HOME="$HOME" TERM="$TERM" zsh -l -i
+env -i HOME="$HOME" TERM="$TERM" bash -i
+```
 
 ## Checkout what's listening
 

@@ -1,9 +1,9 @@
 README.md
-RELEASE
 Containerfile
-Dockerfile
 .git
+.gitattributes
 .github
 .gitignore
+.gitleaksignore
+.shellcheckrc
 install
-prepare_build

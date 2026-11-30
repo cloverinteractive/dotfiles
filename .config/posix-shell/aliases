@@ -1,17 +1,17 @@
-DIRCOLORS_PATH=$(which dircolors)
-EZA_PATH=$(which eza)
-NVIM_PATH=$(which nvim)
-PODMAN_PATH=$(which podman)
-
+# shellcheck shell=bash
 # Create color aliases
-if [[ -x $DIRCOLORS_PATH ]]; then
-  test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
+if command -v dircolors >/dev/null 2>&1; then
+  if [ -r ~/.dircolors ]; then
+    eval "$(dircolors -b ~/.dircolors)"
+  else
+    eval "$(dircolors -b)"
+  fi
   alias grep='grep --color=auto'
   alias fgrep='fgrep --color=auto'
   alias egrep='egrep --color=auto'
 fi
 
-if [[ -x $EZA_PATH ]]; then
+if command -v eza >/dev/null 2>&1; then
   alias ls="eza --icons -h"
 else
   alias ls='ls --color=auto'
@@ -26,15 +26,18 @@ alias pip=pip3
 alias tmux="tmux -2"
 alias xclip="xclip -se clipboard"
 
-if [[ -x $NVIM_PATH ]]; then
+if command -v nvim >/dev/null 2>&1; then
   alias vim=nvim
 else
   alias vim='vim -u ${XDG_CONFIG_HOME:-$HOME/.config}/vim/vimrc'
 fi
 
-if [[ -x $PODMAN_PATH ]]; then
+if command -v podman >/dev/null 2>&1; then
   alias docker=podman
 fi
+
+# ncmpcpp on mopidy, which streams from Navidrome
+alias ncmpcpp-navidrome="ncmpcpp -p 6601"
 
 # What services are listening for connections
 alias listening="lsof -Pan -iTCP -sTCP:listen"
