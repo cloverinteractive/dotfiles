@@ -1,9 +1,14 @@
 # Installs the command line tools these dotfiles configure. It only installs programs, configs
 # are still linked by ./install (stow) and every tool reads them from ~/.config as usual.
 #
-#   nix profile add ~/.dotfiles#dotfiles   # install into your user profile
-#   nix profile upgrade dotfiles           # rebuild after editing this file or flake.lock
-#   nix profile remove dotfiles            # uninstall
+#   profile="${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/dotfiles"
+#
+#   nix profile add --profile "$profile" ~/.dotfiles#dotfiles   # install
+#   nix profile upgrade --profile "$profile" dotfiles           # rebuild after editing this file or flake.lock
+#   nix profile remove --profile "$profile" dotfiles            # uninstall
+#
+# It goes in its own profile because `nix profile` and `nix-env` can't share one, so the
+# default profile keeps working with either. posix-shell/environments adds it to $PATH.
 #
 # Naming the package (#dotfiles) keeps the profile entry called "dotfiles", without it the
 # entry is named after the checkout's directory (".dotfiles").
@@ -21,9 +26,9 @@
   # `outputs` receives the inputs, resolved to the commits in flake.lock.
   outputs = {nixpkgs, ...}: let
     # Packages have to be built per platform. genAttrs turns the list into
-    # { aarch64-darwin = f pkgs; x86_64-darwin = f pkgs; ... }, where pkgs is nixpkgs
+    # { aarch64-darwin = f pkgs; aarch64-linux = f pkgs; ... }, where pkgs is nixpkgs
     # for that platform.
-    systems = ["aarch64-darwin" "x86_64-darwin" "aarch64-linux" "x86_64-linux"];
+    systems = ["aarch64-darwin" "aarch64-linux" "x86_64-linux"];
     forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
   in {
     packages = forAllSystems (pkgs: let
@@ -115,7 +120,7 @@
       };
     in {
       inherit dotfiles;
-      # What `nix build`, or `nix profile add ~/.dotfiles` without #dotfiles, uses.
+      # What `nix build`, or `nix profile add` with ~/.dotfiles and no #dotfiles, uses.
       default = dotfiles;
     });
 

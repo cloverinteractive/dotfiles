@@ -35,6 +35,9 @@ We always put `$HOME/.local/bin` and `$HOME/bin` at the beginning of `$PATH`.
 export PATH=$HOME/.local/bin:$HOME/bin:$PATH
 ```
 
+The exception is nix, its profiles go before them. The [flake's](../../README.md#tools-through-nix-optional) profile is always
+first when it's installed.
+
 The idea is that you can put any script into either folder and the shell will find it there before trying your system `bin` or any other path.
 Relative directories such as `./bin` are never added, so a project you `cd` into can't replace commands like `git` or `ls`.
 

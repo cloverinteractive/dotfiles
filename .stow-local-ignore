@@ -9,3 +9,4 @@ Containerfile
 flake.lock
 flake.nix
 install
+uninstall

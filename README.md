@@ -52,27 +52,41 @@ When doing this keep in mind that uninstalling can also get tricky and you'll ne
 
 ### Tools through nix (optional)
 
-Nix isn't required, the installer only links configs and works the same without it. If you have nix with flakes enabled,
-[flake.nix](flake.nix) can install the tools these dotfiles configure into your user profile. It only installs programs,
-the installer still links the configs and every tool reads them from `~/.config`:
+Nix isn't required, by default the installer only links configs. If you have nix, `--nix` also installs the tools these
+dotfiles configure from [flake.nix](flake.nix), into a profile of their own. Run it again to upgrade them after changing
+`flake.nix` or `flake.lock`:
 
 ```bash
-nix profile add ~/.dotfiles#dotfiles   # install
-nix profile upgrade dotfiles           # rebuild after changing flake.nix or flake.lock
-nix profile remove dotfiles            # uninstall
+./install -s --nix
 ```
 
+You can also manage the profile yourself, this needs flakes enabled (the linked `nix.conf` does it):
+
+```bash
+profile="${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/dotfiles"
+
+nix profile add --profile "$profile" ~/.dotfiles#dotfiles   # install
+nix profile upgrade --profile "$profile" dotfiles           # rebuild after changing flake.nix or flake.lock
+nix profile remove --profile "$profile" dotfiles            # uninstall
+```
+
+* Always pass `--profile`. `nix profile` and `nix-env` can't manage the same profile, and without it `nix profile` uses your
+  default one, where you may already have packages installed with `nix-env -iA`.
+* The shell config puts the profile's `bin` first in `$PATH` when it exists, so these versions are used over any other
+  installed copy. Start a new shell after installing.
+* It also exports the profile's path as `$NIX_PROFILE_DOTFILES`, e.g.
+  `nix profile upgrade --profile "$NIX_PROFILE_DOTFILES" dotfiles`.
 * Nix only sees files tracked by git in a flake, `git add` changes to `flake.nix` before installing or upgrading.
 * `nix flake update` moves nixpkgs to its latest commit, commit `flake.lock` so every machine builds the same versions.
-* If your profile already has one of these tools the install fails with a file conflict, remove it first with
-  `nix profile remove <name>`.
+* Intel Macs aren't supported, nixpkgs dropped them after 26.05. Install the tools with homebrew there.
 * Neovim plugins are still managed by lazy.nvim, and LSP servers, linters and formatters by mason. Nix only provides
   the editor and the tools it calls that mason doesn't install.
 * X11 tools (xmonad, i3, dunst, picom) aren't included, nor is kitty on Linux, install those from your distro.
 
 ## Uninstall
 
-To uninstall you can do `stow -D .` from your `.dotifles` directory and that will unlink all the files from that directory.
+Run `./uninstall` from your `.dotfiles` directory. It unlinks all the files, and removes the [nix tools](#tools-through-nix-optional)
+if you installed them. The checkout stays, delete it yourself if you don't need it anymore.
 
 ## Commands that will make this enjoyable
 

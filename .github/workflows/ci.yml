@@ -8,8 +8,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - name: Lint install script and standalone shell files
-        run: shellcheck -x install .bashrc .xprofile .config/art/thisisfine.sh .config/i3/scripts/public_ip.sh
+      - name: Lint install scripts and standalone shell files
+        run: shellcheck -x install uninstall .bashrc .xprofile .config/art/thisisfine.sh .config/i3/scripts/public_ip.sh
 
       # Lints every shell file in the directory, -x lets each file see what profile and
       # the other files define
@@ -127,9 +127,15 @@ jobs:
           for path in .bashrc .xprofile .config/nvim .config/git .config/mopidy .config/mpd/mpd.conf; do
             test -e "$path" || { echo "missing $path"; exit 1; }
           done
-          for path in README.md install Containerfile flake.nix flake.lock .gitleaksignore .shellcheckrc .github; do
+          for path in README.md install uninstall Containerfile flake.nix flake.lock .gitleaksignore .shellcheckrc .github; do
             test ! -e "$path" || { echo "$path should not be linked"; exit 1; }
           done
+
+      - name: Uninstall
+        run: |
+          HOME="$RUNNER_TEMP/home" ./uninstall
+          links=$(find "$RUNNER_TEMP/home" -type l)
+          test -z "$links" || { echo "links left behind:"; echo "$links"; exit 1; }
 
   xmonad:
     runs-on: ubuntu-latest

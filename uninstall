@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+#
+# Reverts ./install: removes the symlinks stow created in $HOME, and the flake's tools if they
+# were installed with nix. The checkout and any other nix profile are left alone.
+#
+# Usage: uninstall
+
+set -eo pipefail
+
+if [[ $# -gt 0 ]]; then
+    echo "Usage: uninstall (takes no options)" >&2
+    exit 1
+fi
+
+if ! command -v stow >/dev/null 2>&1; then
+    echo "stow was not found in your system, it's needed to remove the links" >&2
+    exit 1
+fi
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+# Links go first, stow itself may come from the nix profile removed below
+echo "Removing links from $HOME"
+stow -v -D -t "$HOME" .
+
+PROFILE="${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/dotfiles"
+
+if command -v nix >/dev/null 2>&1 && [[ -d "$PROFILE/bin" ]]; then
+    echo "Removing the nix tools from $PROFILE"
+    # The nix.conf that enables flakes was just unlinked, so enable them here
+    nix --extra-experimental-features "nix-command flakes" profile remove --profile "$PROFILE" dotfiles
+fi
+
+echo "Done, start a new shell to load your new env"

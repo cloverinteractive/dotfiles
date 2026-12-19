@@ -1,0 +1,112 @@
+name: Nix
+
+# Builds the optional flake and tests install --nix and uninstall with it. It's separate from
+# CI because it's slow and nothing else needs nix, so it only runs when one of these changes.
+on:
+  push:
+    paths:
+      - flake.nix
+      - flake.lock
+      - install
+      - uninstall
+      - .stow-local-ignore
+      - .config/posix-shell/environments
+      - .github/workflows/nix.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  flake:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+
+      # Keeps the built tools between runs, like caching node_modules. When the flake changes
+      # it starts from the latest cache, so only what changed is downloaded or built.
+      - name: Cache the nix tools
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/nix-cache
+          key: nix-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+          restore-keys: nix-${{ runner.os }}-${{ runner.arch }}-
+
+      # The packages aren't signed, they come from an earlier run of this workflow. Nix only
+      # accepts those from root.
+      - name: Restore the nix tools
+        run: |
+          if [ -d "$RUNNER_TEMP/nix-cache" ]; then
+            sudo -H "$(command -v nix)" copy --all --no-check-sigs --from "file://$RUNNER_TEMP/nix-cache"
+          fi
+
+      - name: Install stow
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            brew install stow
+          else
+            sudo apt-get update && sudo apt-get install -y stow
+          fi
+
+      # The runner's home already has files like .bashrc that stow won't replace. The runner
+      # may also set XDG_CONFIG_HOME, which would point outside the new home.
+      - name: Use an empty home
+        run: |
+          mkdir -p "$RUNNER_TEMP/home"
+          {
+            echo "HOME=$RUNNER_TEMP/home"
+            echo "XDG_CONFIG_HOME=$RUNNER_TEMP/home/.config"
+            echo "XDG_STATE_HOME=$RUNNER_TEMP/home/.local/state"
+          } >> "$GITHUB_ENV"
+
+      - name: Install
+        run: ./install -s --nix
+
+      - name: Check the tools
+        run: |
+          # Shells load this file without -e
+          set +e
+          . "$HOME/.config/posix-shell/environments"
+          set -e
+
+          for tool in git mopidy ncmpcpp nvim rg starship stow tmux; do
+            found=$(command -v "$tool" || true)
+            echo "$tool: $found"
+            test "$found" = "$NIX_PROFILE_DOTFILES/bin/$tool" || { echo "$tool isn't the flake's"; exit 1; }
+          done
+
+          nvim --version
+          tmux -V
+
+          # The two packages the flake customizes
+          ncmpcpp --version | tee ncmpcpp.txt
+          grep visualizer ncmpcpp.txt
+          mopidy --config "$HOME/.config/mopidy" deps | tee mopidy.txt
+          grep -iE 'mopidy[-_]mpd' mopidy.txt
+          grep -iE 'mopidy[-_]subidy' mopidy.txt
+
+      - name: Install again, which upgrades
+        run: |
+          ./install -s --nix
+          test -x "$XDG_STATE_HOME/nix/profiles/dotfiles/bin/nvim"
+
+      # Starts over so old versions don't pile up, the cache action uploads it when the job ends
+      - name: Save the nix tools
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          rm -rf "$RUNNER_TEMP/nix-cache"
+          nix copy --to "file://$RUNNER_TEMP/nix-cache?compression=zstd" "$XDG_STATE_HOME/nix/profiles/dotfiles"
+
+      - name: Uninstall
+        run: |
+          ./uninstall
+          test ! -e "$XDG_STATE_HOME/nix/profiles/dotfiles/bin" || { echo "the nix tools are still installed"; exit 1; }
+          test ! -e "$HOME/.config/posix-shell" || { echo "links left behind"; exit 1; }
