@@ -81,7 +81,9 @@ nix profile remove --profile "$profile" dotfiles            # uninstall
 * Intel Macs aren't supported, nixpkgs dropped them after 26.05. Install the tools with homebrew there.
 * Neovim plugins are still managed by lazy.nvim, and LSP servers, linters and formatters by mason. Nix only provides
   the editor and the tools it calls that mason doesn't install.
-* X11 tools (xmonad, i3, dunst, picom) aren't included, nor is kitty on Linux, install those from your distro.
+* X11 tools (xmonad, i3, dunst, picom) aren't included, install those from your distro.
+* Kitty is only included on macOS. It needs OpenGL drivers, which on Linux come from the distro to match your GPU, and
+  programs built by nix don't find them outside NixOS. Install it from your distro there, the config is linked either way.
 
 ## Uninstall
 
