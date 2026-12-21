@@ -10,14 +10,16 @@
 #     copies are gitignored
 #   - Creates symlinks in $HOME pointing into the checkout, existing files are never
 #     overwritten: stow stops and reports them instead
+#   - Only with --nix, installs the tools in flake.nix into their own nix profile
 #
-# Nothing runs with sudo and nothing is installed, missing dependencies are only reported.
+# Nothing runs with sudo, missing dependencies are only reported. ./uninstall reverts it.
 #
 # Usage: install [options]
 #
 #   -b, --branch <name>  Clone a specific branch instead of master
 #   -s, --skip-clone     Use the checkout this script lives in instead of cloning
 #   -n, --dry-run        Show what would be linked without changing anything
+#       --nix            Also install the flake's tools, or upgrade them, needs nix
 #   -h, --help           Show this help
 #
 # Works with macOS' bash 3.2, so no globstar, mapfile or associative arrays.
@@ -59,7 +61,7 @@ usage () {
     if [[ -f "${BASH_SOURCE[0]:-}" ]]; then
         sed -n 's/^# \{0,1\}//; /^Usage:/,/--help/p' "${BASH_SOURCE[0]}"
     else
-        echo "Usage: install [-b <branch>] [-s] [-n] [-h]"
+        echo "Usage: install [-b <branch>] [-s] [-n] [--nix] [-h]"
     fi
 }
 
@@ -83,7 +85,22 @@ suggestion () {
     info "$install_cmd $1"
 }
 
-# Clone the dotfiles into $CLONE_DIR, network access happens only here
+# Install the flake's tools into their own profile, or upgrade them if they're already there.
+# Flakes are enabled here so it works whatever the system's nix.conf says.
+install_nix_tools () {
+    local profile="${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/dotfiles"
+    local nix_profile=(nix --extra-experimental-features "nix-command flakes" profile)
+
+    if [[ -d "$profile/bin" ]]; then
+        info "Upgrading the nix tools in $profile"
+        "${nix_profile[@]}" upgrade --profile "$profile" dotfiles
+    else
+        info "Installing the nix tools into $profile"
+        "${nix_profile[@]}" add --profile "$profile" "$REPO_DIR#dotfiles"
+    fi
+}
+
+# Clone the dotfiles into $CLONE_DIR
 fetch_dotfiles () {
     local branch_name="${1:-master}"
 
@@ -109,6 +126,7 @@ fetch_dotfiles () {
 BRANCH=""
 SKIP_CLONE=""
 DRY_RUN=""
+WITH_NIX=""
 
 while [[ "$#" -gt 0 ]]; do
     case "$1" in
@@ -125,6 +143,10 @@ while [[ "$#" -gt 0 ]]; do
             DRY_RUN=1
             shift
             ;;
+        --nix)
+            WITH_NIX=1
+            shift
+            ;;
         -h | --help)
             usage
             exit 0
@@ -138,6 +160,10 @@ done
 
 if [[ -n $SKIP_CLONE && -n $BRANCH ]]; then
     error "--branch and --skip-clone can't be used together, check out the branch in your clone instead"
+fi
+
+if [[ -n $WITH_NIX ]] && ! command -v nix >/dev/null 2>&1; then
+    error "--nix needs nix, install it first or run the installer without --nix"
 fi
 
 # Exit if an installer dependency is not found
@@ -196,8 +222,13 @@ fi
 printf "%s\n" "$stow_output"
 
 if [[ -n $DRY_RUN ]]; then
+    [[ -z $WITH_NIX ]] || info "Would install or upgrade the nix tools"
     success "Dry run finished, nothing was changed"
     exit 0
+fi
+
+if [[ -n $WITH_NIX ]]; then
+    install_nix_tools || error "The dotfiles are linked but the nix tools failed to install, see the error above"
 fi
 
 success "Thanks for installing, please report any issues to https://github.com/cloverinteractive/dotfiles/issues"

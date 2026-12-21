@@ -20,24 +20,9 @@ Install `mopidy` with the [Mopidy-MPD](https://github.com/mopidy/mopidy-mpd) and
 
 ### Nix
 
-Installing the extensions next to `mopidy` with nix isn't enough because mopidy wouldn't find them, so wrap mopidy
-with both:
-
-```sh
-nix-env -iE '_: with import <nixpkgs> {}; let
-  python = mopidyPackages.python;
-  extensions = buildEnv {
-    name = "mopidy-extensions";
-    paths = lib.closePropagation [ mopidy-mpd mopidy-subidy ];
-    pathsToLink = [ "/${python.sitePackages}" ];
-  };
-in runCommand "mopidy-with-extensions" { nativeBuildInputs = [ makeWrapper ]; } "
-  makeWrapper ${mopidy}/bin/mopidy $out/bin/mopidy --prefix PYTHONPATH : ${extensions}/${python.sitePackages}
-"'
-```
-
-If plain `mopidy` is already in your profile, the install fails with a conflict on `bin/mopidy`. Remove it first with
-`nix-env -e mopidy`, the wrapped one already includes it.
+Installing the extensions next to `mopidy` with nix isn't enough because mopidy wouldn't find them. The
+[flake](../../flake.nix) wraps mopidy so it starts with both on its `PYTHONPATH`, see
+[tools through nix](../../README.md#tools-through-nix-optional) to install it.
 
 ## Server and login
 

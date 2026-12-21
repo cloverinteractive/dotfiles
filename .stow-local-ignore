@@ -6,4 +6,7 @@ Containerfile
 .gitignore
 .gitleaksignore
 .shellcheckrc
+flake.lock
+flake.nix
 install
+uninstall
