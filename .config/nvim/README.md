@@ -107,8 +107,10 @@ nvim follows the system appearance, `nightfox` for dark and `dayfox` for light. 
 ### Language tools
 
 Language servers are enabled in `lua/plugins/lsp/nvim-lspconfig.lua`, formatters in `lua/plugins/conform.lua` and linters
-in `lua/plugins/nvim-lint.lua`. None are installed for you, install the ones you need from `:Mason`. To add a server not
-in the list see `:help lspconfig-all`.
+in `lua/plugins/nvim-lint.lua`. None are installed for you, install the ones you need from `:Mason`. Servers that aren't
+installed are skipped. To add a server not in the list see `:help lspconfig-all`.
+
+OpenAPI specs in YAML or JSON are detected by their `openapi` or `swagger` version field, and linted by `vacuum`.
 
 ### Avante
 
