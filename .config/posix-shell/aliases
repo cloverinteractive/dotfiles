@@ -42,15 +42,4 @@ alias ncmpcpp-navidrome="ncmpcpp -p 6601"
 # What services are listening for connections
 alias listening="lsof -Pan -iTCP -sTCP:listen"
 
-# Generate a color scheme from an image and set it as the wallpaper
-wal_fill() {
-  wal -n -i "$@"
-  feh --bg-fill --zoom max "$(cat "${HOME}/.cache/wal/wal")"
-}
-
-# Validity dates of a certificate in DER format, such as the FIEL's .cer
-check_fiel() {
-  openssl x509 -inform DER -noout -in "$@" -dates
-}
-
 # vim: set ft=sh:

@@ -31,6 +31,12 @@ if [ -f "$POSIX_SHELL_DIR/prompt" ]; then
   . "$POSIX_SHELL_DIR/prompt"
 fi
 
+# Load functions, before the aliases because shells expand those inside function definitions
+if [ -f "$POSIX_SHELL_DIR/functions" ]; then
+  # shellcheck source=functions
+  . "$POSIX_SHELL_DIR/functions"
+fi
+
 # Load command aliases
 if [ -f "$POSIX_SHELL_DIR/aliases" ]; then
   # shellcheck source=aliases

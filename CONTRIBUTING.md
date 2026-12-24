@@ -36,7 +36,7 @@ first build takes a while.
 locally, run them from the root of the repo:
 
 ```bash
-shellcheck -x install uninstall .bashrc .xprofile .config/posix-shell/{profile,paths,environments,prompt,aliases,after}
+shellcheck -x install uninstall .bashrc .xprofile .config/posix-shell/{profile,paths,environments,prompt,functions,aliases,after}
 stylua --check .config/nvim
 gitleaks git --redact .
 
