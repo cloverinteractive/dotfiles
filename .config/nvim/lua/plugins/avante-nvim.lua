@@ -31,7 +31,28 @@ end
 
 return {
     "yetone/avante.nvim",
-    event = "VeryLazy",
+    -- Loads on first use, it's slow and ollama_ready() waits for a request. Avante maps
+    -- everything under <leader>a when it loads.
+    keys = { { "<leader>a", mode = { "n", "v" }, desc = "Avante" } },
+    cmd = {
+        "Avante",
+        "AvanteACPModels",
+        "AvanteACPModes",
+        "AvanteAsk",
+        "AvanteBuild",
+        "AvanteChat",
+        "AvanteChatNew",
+        "AvanteClear",
+        "AvanteEdit",
+        "AvanteFocus",
+        "AvanteHistory",
+        "AvanteModels",
+        "AvanteRefresh",
+        "AvanteShowRepoMap",
+        "AvanteStop",
+        "AvanteSwitchProvider",
+        "AvanteToggle",
+    },
     version = false, -- set this if you want to always pull the latest change
     opts = function()
         local use_ollama = ollama_ready()
@@ -75,16 +96,11 @@ return {
         },
         -- Optional deps below
         "nvim-treesitter/nvim-treesitter",
-        "stevearc/dressing.nvim",
+        -- Also draws the prompts for LSP rename and code actions, so it can't wait for avante
+        { "stevearc/dressing.nvim", event = "VeryLazy" },
         "nvim-telescope/telescope.nvim",
         "ibhagwan/fzf-lua",
         "nvim-tree/nvim-web-devicons",
-        {
-            "zbirenbaum/copilot.lua",
-            config = function()
-                require("copilot").setup({})
-            end,
-        },
         {
             -- support for image pasting
             "HakonHarnes/img-clip.nvim",

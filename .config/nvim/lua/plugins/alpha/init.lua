@@ -1,10 +1,11 @@
 return {
     "goolord/alpha-nvim",
-    event = "VimEnter",
-    dependencies = {
-        "nvim-tree/nvim-web-devicons",
-        "nvim-telescope/telescope.nvim",
-    },
+    cmd = "Alpha",
+    -- The dashboard only shows when nvim opens without a file
+    event = function()
+        return vim.fn.argc() == 0 and { "VimEnter" } or {}
+    end,
+    dependencies = { "nvim-tree/nvim-web-devicons" },
     opts = function()
         local art = require("plugins.alpha.art")
         local dashboard = require("alpha.themes.dashboard")

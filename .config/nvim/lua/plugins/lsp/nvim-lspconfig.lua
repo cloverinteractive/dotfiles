@@ -58,10 +58,7 @@ end
 
 return {
     "neovim/nvim-lspconfig",
-    dependencies = {
-        "mason-org/mason.nvim",
-        "nvimdev/lspsaga.nvim",
-    },
+    dependencies = { "mason-org/mason.nvim" },
     config = function()
         local filetypes = lsp_filetypes()
 

@@ -6,6 +6,7 @@ return {
         { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
     },
     -- tag = "0.1.8",
+    cmd = "Telescope",
     keys = {
         {
             "<leader>ff",

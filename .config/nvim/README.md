@@ -52,9 +52,10 @@ API key is needed:
 ollama pull qwen2.5-coder:3b
 ```
 
-If ollama isn't running or doesn't have the model when nvim starts, it falls back to copilot, which needs a GitHub
-account with copilot access. If you start ollama later, restart nvim to use it: `:AvanteSwitchProvider` changes the
-provider for the session, but not the mode avante picked for it at startup.
+Avante loads the first time you press `<leader>a` or run one of its commands. If ollama isn't running or doesn't have
+the model by then, it falls back to copilot, which needs a GitHub account with copilot access. If you start ollama
+later, restart nvim to use it: `:AvanteSwitchProvider` changes the provider for the session, but not the mode avante
+picked when it loaded.
 
 The model is small enough to run without a GPU, but it can't use avante's tools, so with ollama avante answers and
 suggests edits instead of working through a task on its own. To use another model change `ollama_model` in

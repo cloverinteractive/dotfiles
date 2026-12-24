@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 if command -v starship >/dev/null 2>&1; then
-  eval "$(starship init "$SHELL")"
+  # Without --print-full-init it prints a command that runs starship a second time
+  eval "$(starship init "$SHELL" --print-full-init)"
 fi
 
 # vim: set ft=sh:
