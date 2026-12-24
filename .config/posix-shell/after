@@ -1,6 +1,4 @@
 # shellcheck shell=sh
-export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden --follow --glob "!.git/*"'
-
 # Configure fzf only in interactive shells.
 if case $- in *i*) true ;; *) false ;; esac; then
 
