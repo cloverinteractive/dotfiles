@@ -1,7 +1,7 @@
 # shellcheck shell=sh
-# Configure fzf only in interactive shells.
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden --follow --glob "!.git/*"'
 
+# Configure fzf only in interactive shells.
 if case $- in *i*) true ;; *) false ;; esac; then
 
     # Continue only if fzf is installed.
@@ -16,18 +16,6 @@ if case $- in *i*) true ;; *) false ;; esac; then
 
     fi
 fi
-
-# POSIX function names can't have hyphens, the aliases add them
-wal_fill() {
-    wal -n -i "$@"
-    feh --bg-fill --zoom max "$(cat "${HOME}/.cache/wal/wal")"
-}
-alias wal-fill=wal_fill
-
-check_fiel() {
-    openssl x509 -inform DER -noout -in "$@" -dates
-}
-alias check-fiel=check_fiel
 
 start_music() {
     # Start mpd if it's installed and not already running

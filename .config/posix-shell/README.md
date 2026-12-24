@@ -8,7 +8,7 @@ Config shared by bash and zsh. [profile](profile) loads these files in order:
 | `paths` | `$PATH` changes |
 | `environments` | environment variables and version managers |
 | `prompt` | [starship](https://starship.rs) |
-| `aliases` | aliases |
+| `aliases` | aliases and small functions |
 | `after` | anything that has to load last, such as fzf and starting mpd |
 
 `before` isn't part of this repo, the other files are, so personal changes to them show up in git.

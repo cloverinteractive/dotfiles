@@ -45,4 +45,4 @@ fi
 
 unset POSIX_SHELL_DIR
 
-# vim: set filetype=sh:
+# vim: set ft=sh:

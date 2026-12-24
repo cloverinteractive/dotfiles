@@ -14,21 +14,8 @@ NIX_DAEMON_SYSTEM=/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 # Profile for the dotfiles' flake, exported to use with `nix profile --profile`
 export NIX_PROFILE_DOTFILES="$XDG_STATE_HOME/nix/profiles/dotfiles"
 
-if command -v fnm >/dev/null 2>&1; then
-  eval "$(fnm env --use-on-cd)"
-fi
-
-if command -v pyenv >/dev/null 2>&1; then
-  eval "$(pyenv init -)"
-  # Prints nothing when the pyenv-virtualenv plugin isn't installed
-  eval "$(pyenv virtualenv-init - 2>/dev/null)"
-fi
-
-if [ -f "$GHCUP_ENV" ]; then
-  # shellcheck source=/dev/null
-  . "$GHCUP_ENV"
-fi
-
+# Nix goes before the version managers. They can be installed with it, and the versions they
+# select have to come before nix's in $PATH.
 if [ -f "$NIX_PROFILE_USER" ]; then
   # shellcheck source=/dev/null
   . "$NIX_PROFILE_USER"
@@ -37,6 +24,21 @@ elif [ -f "$NIX_PROFILE_SYSTEM" ]; then
   . "$NIX_DAEMON_SYSTEM"
   # shellcheck source=/dev/null
   . "$NIX_PROFILE_SYSTEM"
+fi
+
+if [ -f "$GHCUP_ENV" ]; then
+  # shellcheck source=/dev/null
+  . "$GHCUP_ENV"
+fi
+
+if command -v fnm >/dev/null 2>&1; then
+  eval "$(fnm env --use-on-cd)"
+fi
+
+if command -v pyenv >/dev/null 2>&1; then
+  eval "$(pyenv init -)"
+  # Prints nothing when the pyenv-virtualenv plugin isn't installed
+  eval "$(pyenv virtualenv-init - 2>/dev/null)"
 fi
 
 # Put the flake's tools first in $PATH, ahead of every other directory. Keep this after
