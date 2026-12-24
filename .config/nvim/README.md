@@ -112,6 +112,14 @@ installed are skipped. To add a server not in the list see `:help lspconfig-all`
 
 OpenAPI specs in YAML or JSON are detected by their `openapi` or `swagger` version field, and linted by `vacuum`.
 
+### Terminal
+
+`<leader>ft` toggles a floating terminal. `<Esc>` goes to normal mode, from there `<leader>ft` hides the terminal and
+what's running in it keeps running.
+
+Press `<Esc>` twice to send it to a program that reads single keys, such as `claude`, `fzf` or an editor. The second one
+also goes back to terminal mode.
+
 ### Avante
 
 It uses a local model through [ollama](https://ollama.com) when it's available, so no account or API key is needed:
