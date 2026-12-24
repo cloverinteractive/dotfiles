@@ -97,8 +97,8 @@
             # The one exception to the mason rule. nvim-treesitter compiles parsers with
             # it, so syntax highlighting keeps working for anyone who never opens mason.
             pkgs.tree-sitter
-            pkgs.ripgrep # telescope live_grep
-            pkgs.fd # telescope find_files
+            pkgs.ripgrep # telescope and avante
+            pkgs.fd # venv-selector
             pkgs.llmfit # lists the local models that fit the hardware, for avante
 
             # Everyday tools, no config here depends on them

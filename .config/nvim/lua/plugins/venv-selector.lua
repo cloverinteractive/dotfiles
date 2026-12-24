@@ -7,6 +7,11 @@ return {
         "mfussenegger/nvim-dap-python", -- optional
         "ibhagwan/fzf-lua", -- optional
     },
+    -- It searches with fd, and shows an error when it isn't installed. Debian and Ubuntu
+    -- call it fdfind.
+    cond = function()
+        return vim.fn.executable("fd") == 1 or vim.fn.executable("fdfind") == 1
+    end,
     ft = "python", -- Load when opening Python files
     keys = {
         { ",v", "<cmd>VenvSelect<cr>" }, -- Open picker on keymap

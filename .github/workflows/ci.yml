@@ -120,8 +120,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - name: Install neovim and tree-sitter
+      # venv-selector only loads when fd is installed
+      - name: Install neovim, tree-sitter and fd
         run: |
+          sudo apt-get update
+          sudo apt-get install -y fd-find
           curl -fsSL https://github.com/neovim/neovim/releases/download/stable/nvim-linux-x86_64.tar.gz | sudo tar xz -C /opt
           echo /opt/nvim-linux-x86_64/bin >> "$GITHUB_PATH"
           npm install -g tree-sitter-cli

@@ -7,8 +7,8 @@ The [shell aliases](../posix-shell/aliases) point `vim` to `nvim` when it's inst
 - Neovim 0.12.3 or newer
 - `git`, `curl`, `make` and a C compiler, to install and build plugins
 - [`tree-sitter`](https://github.com/tree-sitter/tree-sitter) CLI 0.26.1 or newer, to build parsers
-- `ripgrep` for live grep
-- `fd` to find Python virtual environments, optional otherwise
+- `ripgrep`, for telescope and avante to search files
+- `fd`, optional, for the Python virtual environment picker (`,v`)
 - `node`, for copilot and the language servers that mason installs from npm
 - A [Nerd Font](https://www.nerdfonts.com) for icons
 
