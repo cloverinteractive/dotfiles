@@ -77,7 +77,7 @@ Some things aren't included:
 
 | Not included | Why | Install it with |
 | --- | --- | --- |
-| Anything on Intel Macs | nixpkgs dropped them after 26.05 | homebrew |
+| Anything on Intel Macs | [nixpkgs dropped them](https://nixos.org/manual/nixpkgs/stable/release-notes#x86_64-darwin-26.11) after 26.05 | homebrew |
 | kitty on Linux | Can't find the GPU drivers outside NixOS | Your distro |
 | ollama on Linux | The default build doesn't use the GPU | [ollama.com](https://ollama.com/download) or your distro |
 | X11 tools: dunst, i3, picom, xmobar, xmonad | Left to the distro | Your distro, [xmonad](.config/xmonad/README.md) is built with stack |
