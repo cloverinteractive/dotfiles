@@ -1,7 +1,5 @@
-# shellcheck shell=bash
+# shellcheck shell=sh
 # Configure fzf only in interactive shells.
-export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden --follow --glob "!.git/*"'
-
 if case $- in *i*) true ;; *) false ;; esac; then
 
     # Continue only if fzf is installed.
@@ -17,24 +15,21 @@ if case $- in *i*) true ;; *) false ;; esac; then
     fi
 fi
 
-wal-fill() {
-    wal -n -i "$@"
-    feh --bg-fill --zoom max "$(<"${HOME}/.cache/wal/wal")"
+start_music() {
+    # Start mpd if it's installed and not already running
+    if command -v mpd >/dev/null 2>&1 && ! pgrep -x mpd >/dev/null 2>&1; then
+        mpd "$XDG_CONFIG_HOME/mpd/mpd.conf"
+    fi
+
+    # Start mopidy for Navidrome once its secrets.conf exists and port 6601 is free
+    if command -v mopidy >/dev/null 2>&1 && [ -f "$XDG_CONFIG_HOME/mopidy/secrets.conf" ] &&
+        ! nc -z 127.0.0.1 6601 >/dev/null 2>&1; then
+        mopidy --config "$XDG_CONFIG_HOME/mopidy"
+    fi
 }
 
-check-fiel() {
-    openssl x509 -inform DER -noout -in "$@" -dates
-}
-
-# Start mpd if it's installed and not already running
-if command -v mpd >/dev/null 2>&1 && ! pgrep -x mpd >/dev/null 2>&1; then
-    mpd "$XDG_CONFIG_HOME/mpd/mpd.conf"
-fi
-
-# Start mopidy for Navidrome once its secrets.conf exists and port 6601 is free
-if command -v mopidy >/dev/null 2>&1 && [ -f "$XDG_CONFIG_HOME/mopidy/secrets.conf" ] &&
-    ! nc -z 127.0.0.1 6601 >/dev/null 2>&1; then
-    (mopidy --config "$XDG_CONFIG_HOME/mopidy" >/dev/null 2>&1 &)
-fi
+# In the background, the checks are slow enough to delay the prompt
+(start_music </dev/null >/dev/null 2>&1 &)
+unset -f start_music
 
 # vim: set ft=sh:

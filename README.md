@@ -1,54 +1,50 @@
 # dotfiles
 
-This is a collection of dotfiles that should make your day to day work easier, if you see any errors or wish to contribute feel free to fork, open an issue
-or send a pull request.
+Shell, editor, terminal and window manager configs for Linux and macOS, linked into `$HOME` with
+[GNU stow](https://www.gnu.org/software/stow/).
+
+## What's configured
+
+| Area | Tools | Documentation |
+| --- | --- | --- |
+| Shells | bash, zsh | [Shared config](.config/posix-shell/README.md), [zsh setup](.config/zsh/README.md) |
+| Editor | nvim | [Requirements, plugins, local AI models](.config/nvim/README.md) |
+| Terminal | kitty, tmux | |
+| Command line | ack, git, psql, ranger | [Git identity](.config/git/README.md) |
+| Music | cava, mopidy, mpd, ncmpcpp | [Mopidy with Navidrome](.config/mopidy/README.md), [ncmpcpp](.config/ncmpcpp/README.md) |
+| Desktop (Linux) | dunst, i3, picom, X11, xmobar, xmonad | [Building xmonad](.config/xmonad/README.md) |
 
 ## Dependencies
 
-We try to keep dependencies to a minimum and let you sort them out yourself, whether you prefer homebrew or your OS package manager the choice is yours
-to make, the only three dependecies are:
-
-1. `curl`
-1. `git`
-1. `node`
+The installer needs `git` and `stow`, install them with homebrew or your OS package manager. It only links configs, install
+the [tools you want to use](#whats-configured) yourself.
 
 ## Install
 
-We try to keep installing as  simple as possible by keeping the steps to a minimum and our dotfiles as backward compatible across the couple of OS we use
-the most.
+Existing files are never overwritten. If one is in the way the installer stops and lists it, move it away and run it again.
 
 ### Online installer
 
-You can run the installer using curl:
-
-`curl https://raw.githubusercontent.com/cloverinteractive/dotfiles/master/install | bash`
-
-Check our [developers](#developers) section of this README to learn how to run the installer in a virtual machine.
-
-### Github checkout
-
-You can fork or clone this repository manually and run the installer locally:
+Clones the repo into `~/.dotfiles` and links it:
 
 ```bash
-# We like to keep dotfiles somewhere in $HOME but you can clone anywhere you have permission to
+curl -fsSL https://raw.githubusercontent.com/cloverinteractive/dotfiles/master/install | bash
+```
+
+### GitHub checkout
+
+Clone it anywhere you like and run the installer from there:
+
+```bash
 git clone https://github.com/cloverinteractive/dotfiles.git ~/.dotfiles
 
 cd ~/.dotfiles
+./install -s -n   # optional, shows what would be linked without changing anything
 ./install -s
 ```
 
-### Advanced (not recommended)
-
-Since we're using stow to manage the dotfiles under the hood, you can skip the installer and just stow files directly like
-this, however depending on your system configuration you will need to set the directory and target manually, we've tried
-to make things xdg compliant but cannot guarantee that will be the case if things are stowed manually:
-
-```bash
-cd .dotfiles
-stow -d .config/bash -t .config
-```
-
-When doing this keep in mind that uninstalling can also get tricky and you'll need to remember how you linked your configs.
+`./install --help` lists all the options. To try the dotfiles without touching your system, run them
+[in a container](CONTRIBUTING.md#try-your-changes-in-a-container).
 
 ### Tools through nix (optional)
 
@@ -70,119 +66,33 @@ nix profile upgrade --profile "$profile" dotfiles           # rebuild after chan
 nix profile remove --profile "$profile" dotfiles            # uninstall
 ```
 
-* Always pass `--profile`. `nix profile` and `nix-env` can't manage the same profile, and without it `nix profile` uses your
-  default one, where you may already have packages installed with `nix-env -iA`.
-* The shell config puts the profile's `bin` first in `$PATH` when it exists, so these versions are used over any other
-  installed copy. Start a new shell after installing.
-* It also exports the profile's path as `$NIX_PROFILE_DOTFILES`, e.g.
-  `nix profile upgrade --profile "$NIX_PROFILE_DOTFILES" dotfiles`.
-* Nix only sees files tracked by git in a flake, `git add` changes to `flake.nix` before installing or upgrading.
-* `nix flake update` moves nixpkgs to its latest commit, commit `flake.lock` so every machine builds the same versions.
-* Intel Macs aren't supported, nixpkgs dropped them after 26.05. Install the tools with homebrew there.
-* Neovim plugins are still managed by lazy.nvim, and LSP servers, linters and formatters by mason. Nix only provides
-  the editor and the tools it calls that mason doesn't install.
-* X11 tools (xmonad, i3, dunst, picom) aren't included, install those from your distro.
-* Kitty is only included on macOS. It needs OpenGL drivers, which on Linux come from the distro to match your GPU, and
-  programs built by nix don't find them outside NixOS. Install it from your distro there, the config is linked either way.
+Always pass `--profile`, `nix profile` can't share your default profile with `nix-env`.
+
+Start a new shell after installing. The profile's `bin` goes first in `$PATH`, so these versions are used over other
+installed copies, and its path is exported as `$NIX_PROFILE_DOTFILES`.
+
+`nix flake update` updates the versions in `flake.lock`, commit it so every machine builds the same ones.
+
+Some things aren't included:
+
+| Not included | Why | Install it with |
+| --- | --- | --- |
+| Anything on Intel Macs | [nixpkgs dropped them](https://nixos.org/manual/nixpkgs/stable/release-notes#x86_64-darwin-26.11) after 26.05 | homebrew |
+| kitty on Linux | Can't find the GPU drivers outside NixOS | Your distro |
+| ollama on Linux | The default build doesn't use the GPU | [ollama.com](https://ollama.com/download) or your distro |
+| X11 tools: dunst, i3, picom, xmobar, xmonad | Left to the distro | Your distro, [xmonad](.config/xmonad/README.md) is built with stack |
+| Neovim plugins | Managed by lazy.nvim | Installed when nvim starts |
+| Language servers, linters, formatters | Managed by mason | `:Mason` in nvim |
 
 ## Uninstall
 
-Run `./uninstall` from your `.dotfiles` directory. It unlinks all the files, and removes the [nix tools](#tools-through-nix-optional)
+Run `./uninstall` from your checkout. It unlinks all the files, and removes the [nix tools](#tools-through-nix-optional)
 if you installed them. The checkout stays, delete it yourself if you don't need it anymore.
 
-## Commands that will make this enjoyable
+## Contributing
 
-These dotfiles include configuration tweaks for:
+Issues and pull requests are welcome, see [CONTRIBUTING](CONTRIBUTING.md).
 
-* ack
-* bash
-* cava
-* dunst
-* git
-* i3
-* kitty
-* mpd
-* ncmpcpp
-* nvim
-* pg (postgresql)
-* picom
-* ranger
-* tmux
-* X11
-* xmobar
-* xmonad
+## License
 
-To get most of these dotfiles we recommend installing these packages
-
-## Configuration notes
-
-Some configs need extra setup or have their own conventions, these are documented next to the config itself:
-
-* [git](.config/git/README.md): where to put your identity so it never gets checked in
-* [mopidy](.config/mopidy/README.md): stream from Navidrome in ncmpcpp, server and login stay untracked
-* [ncmpcpp](.config/ncmpcpp/README.md)
-* [nvim](.config/nvim/README.md)
-* [posix-shell](.config/posix-shell/README.md): shared bash/zsh aliases, paths and environment
-* [xmonad](.config/xmonad/README.md)
-* [zsh](.config/zsh/README.md)
-
-## Developers
-
-We try to make development as simple as possible for [ourselves](https://github.com/cloverinteractive/dotfiles/graphs/contributors), therefore we've added
-in a `Containerfile` for running our scripts in an OCI container.
-
-If you wish to see how these dotfiles look/feel  without installing them in your system  or you wisht to contribute please consider installing 
-[podman](https://podman.io/getting-started/installation) or [docker](https://docs.docker.com/engine/install/) and giving this a try:
-
-```bash
-# Podman instructions
-
-podman build . -t dotfiles # Will build a OCI container image this may take a couple of minutes
-podman run --rm -it dotfiles # This will put you in the containers command prompt
-
-# Docker instructions
-
-docker build -f Containerfile . -t dotfiles # Will build a OCI image this may take a couple of minutes
-docker run --rm -it dotfiles # This will put you in the containers command prompt
-```
-
-There's a single `Containerfile` and no `Dockerfile`. Podman picks up `Containerfile` on its own, docker only looks for a
-`Dockerfile` by default so it needs `-f Containerfile`. Keeping one file means podman and docker always build the same image,
-and it avoids a `Dockerfile` symlink, which breaks on systems where git checks symlinks out as plain files (e.g. Windows
-without symlink support).
-
-To also try the [nix tools](#tools-through-nix-optional), build the `dotfiles-nix` target. It's the same image with nix
-and the flake's tools on top, ncmpcpp builds from source so the first build takes a while:
-
-```bash
-podman build --target dotfiles-nix . -t dotfiles-nix
-docker build --target dotfiles-nix -f Containerfile . -t dotfiles-nix
-```
-
-Once in the container you'll have your current branch of dotfiles installed, if you need to install anything the test user in the container has `sudo`.
-We try to keep the `Containerfile` pretty light, only installing the bare minimum and anything else that's needed and not readily
-available in the container's distro package manager; the idea is to not add too many dependencies in order to ensure fast build times.
-
-As you can see podman's CLI is compatible with docker's, we recommend podman over docker for two main reasons:
-
-1. it's daemonless
-1. it's rootles
-
-You can install podman and add an alias like `alias docker=podman` and you won't have to build new muscle memory to get started.
-
-
-### Shells
-
-At the moment we only add files for `bash` and `zsh` to keep things compatible with macs, if you'd like to
-start your docker container with zsh just specify it as the run command like so:
-
-```bash
-docker run --rm -it dotfiles zsh
-```
-
-The same aliases, env vars and, prompt and paths should be set as bash if you'd like to inspect those files
-they live under `.config/posix-shell`
-
-## Issues
-
-These dotfiles are still in the works and are not perfect, feel free to advise, fork and send your pull requests.
+[MIT](LICENSE)

@@ -1,10 +1,20 @@
 name: CI
 
-on: [push]
+# Pull requests from forks don't trigger push here
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+# A new push cancels the runs it replaces
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   shellcheck:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v4
@@ -12,13 +22,37 @@ jobs:
         run: shellcheck -x install uninstall .bashrc .xprofile .config/art/thisisfine.sh .config/i3/scripts/public_ip.sh
 
       # Lints every shell file in the directory, -x lets each file see what profile and
-      # the other files define
+      # the other files define. They declare shell=sh, so anything that isn't POSIX fails.
       - name: Lint posix-shell
         run: find .config/posix-shell -maxdepth 1 -type f ! -name '*.md' ! -name '*.png' -print0 | xargs -0 shellcheck -x
+
+  # Checks the workflows, and the shell scripts in them with shellcheck
+  actionlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color
+
+  # Only links between files and to headings, other sites can be down without it being a
+  # problem here
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --include-fragments --no-progress README.md CONTRIBUTING.md .config/*/README.md
 
   # Each tool parses its own config and fails on unknown options or syntax errors
   configs:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v4
@@ -52,6 +86,7 @@ jobs:
 
   stylua:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v4
@@ -59,11 +94,12 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           version: 2.5.2
-          args: --check .config/nvim
+          args: --check --config-path .config/nvim/stylua.toml .config/nvim .github/scripts
 
   # Scans the whole history, .gitleaksignore lists findings that were reviewed
   gitleaks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v4
@@ -74,17 +110,21 @@ jobs:
       - name: Scan for secrets
         run: gitleaks git --no-banner --redact .
 
-  # Installs the plugins pinned in lazy-lock.json, then starts nvim and fails on any error
+  # Installs the plugins pinned in lazy-lock.json, then loads them all and fails on any error
   nvim:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     env:
       XDG_CONFIG_HOME: ${{ github.workspace }}/.config
 
     steps:
       - uses: actions/checkout@v4
-      - name: Install neovim and tree-sitter
+      # venv-selector only loads when fd is installed
+      - name: Install neovim, tree-sitter and fd
         run: |
+          sudo apt-get update
+          sudo apt-get install -y fd-find
           curl -fsSL https://github.com/neovim/neovim/releases/download/stable/nvim-linux-x86_64.tar.gz | sudo tar xz -C /opt
           echo /opt/nvim-linux-x86_64/bin >> "$GITHUB_PATH"
           npm install -g tree-sitter-cli
@@ -92,7 +132,7 @@ jobs:
       - name: Restore plugins
         run: nvim --headless "+Lazy! restore" +qa
 
-      - name: Start without errors
+      - name: Check the config
         working-directory: .config/nvim
         run: nvim --headless init.lua -c "luafile ${{ github.workspace }}/.github/scripts/nvim-check.lua"
 
@@ -102,15 +142,16 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v4
-      - name: Install stow
+      - name: Install stow and zsh
         run: |
           if [ "$RUNNER_OS" = macOS ]; then
             brew install stow
           else
-            sudo apt-get update && sudo apt-get install -y stow
+            sudo apt-get update && sudo apt-get install -y stow zsh
           fi
 
       - name: Dry run
@@ -127,8 +168,19 @@ jobs:
           for path in .bashrc .xprofile .config/nvim .config/git .config/mopidy .config/mpd/mpd.conf; do
             test -e "$path" || { echo "missing $path"; exit 1; }
           done
-          for path in README.md install uninstall Containerfile flake.nix flake.lock .gitleaksignore .shellcheckrc .github; do
+          for path in README.md CONTRIBUTING.md LICENSE install uninstall Containerfile flake.nix flake.lock .gitleaksignore .shellcheckrc .github; do
             test ! -e "$path" || { echo "$path should not be linked"; exit 1; }
+          done
+
+      # In an empty environment, with none of the optional tools. dash catches what bash and
+      # zsh accept but POSIX doesn't, and macOS has bash 3.2.
+      - name: Load the shell config
+        run: |
+          for shell in dash bash zsh; do
+            # shellcheck disable=SC2016 # $HOME is for the shell being tested
+            output=$(env -i HOME="$RUNNER_TEMP/home" PATH=/usr/bin:/bin TERM=xterm SHELL="$shell" \
+              "/bin/$shell" -c '. "$HOME/.config/posix-shell/profile"' 2>&1) || { echo "$shell failed: $output"; exit 1; }
+            test -z "$output" || { echo "$shell printed: $output"; exit 1; }
           done
 
       - name: Uninstall
@@ -139,6 +191,7 @@ jobs:
 
   xmonad:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v4

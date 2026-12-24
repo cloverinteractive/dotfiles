@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+# shellcheck shell=sh
 # shellcheck source-path=SCRIPTDIR
 #
 # Entry point for bash and zsh, loads every file in this directory in order.
@@ -31,6 +31,12 @@ if [ -f "$POSIX_SHELL_DIR/prompt" ]; then
   . "$POSIX_SHELL_DIR/prompt"
 fi
 
+# Load functions, before the aliases because shells expand those inside function definitions
+if [ -f "$POSIX_SHELL_DIR/functions" ]; then
+  # shellcheck source=functions
+  . "$POSIX_SHELL_DIR/functions"
+fi
+
 # Load command aliases
 if [ -f "$POSIX_SHELL_DIR/aliases" ]; then
   # shellcheck source=aliases
@@ -45,4 +51,4 @@ fi
 
 unset POSIX_SHELL_DIR
 
-# vim: set filetype=sh:
+# vim: set ft=sh:

@@ -1,5 +1,4 @@
-# Test image for the dotfiles, see the Developers section of the README for podman and
-# docker build commands.
+# Test image for the dotfiles, see CONTRIBUTING.md for podman and docker build commands.
 FROM docker.io/ubuntu:rolling AS dotfiles
 
 ENV DEBIAN_FRONTEND=noninteractive

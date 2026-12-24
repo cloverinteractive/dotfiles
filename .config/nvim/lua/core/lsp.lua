@@ -139,10 +139,11 @@ vim.api.nvim_create_autocmd("LspAttach", {
         })
 
         helpers.nmap("<leader>i", function()
+            local filter = { bufnr = ev.buf }
             vim.lsp.inlay_hint.enable(
-                not vim.lsp.inlay_hint.is_enabled({ 0 }),
-                { 0 }
+                not vim.lsp.inlay_hint.is_enabled(filter),
+                filter
             )
-        end, "Toggle inlay hints")
+        end, { buffer = ev.buf, desc = "Toggle inlay hints" })
     end,
 })

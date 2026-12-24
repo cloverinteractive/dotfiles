@@ -1,6 +1,8 @@
 return {
     "nvim-orgmode/orgmode",
-    event = "VeryLazy",
+    -- Maps everything under <leader>o when it loads
+    keys = { { "<leader>o", desc = "Org" } },
+    cmd = "Org",
     ft = { "org" },
     config = function()
         require("orgmode").setup({
