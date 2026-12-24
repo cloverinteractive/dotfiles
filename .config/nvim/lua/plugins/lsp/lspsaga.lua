@@ -3,6 +3,11 @@ return {
     event = "LspAttach",
     config = function(_, opts)
         require("lspsaga").setup(opts)
+        -- The breadcrumbs call this on every cursor move, and the original takes about 1 ms
+        -- to work out the nvim version
+        require("lspsaga.util").nvim_ten = function()
+            return true
+        end
     end,
     dependencies = {
         "nvim-treesitter/nvim-treesitter",
