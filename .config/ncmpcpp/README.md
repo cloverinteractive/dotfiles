@@ -1,14 +1,12 @@
 # ncmpcpp
 
-A quick google search will tell you that ncmpcpp is a c++ client for the mpd server, that said
-this config files are only of ncmpcpp and not for mpd.
+ncmpcpp is a terminal client for mpd, whose own config is in [.config/mpd](../mpd). It can also play from Navidrome
+through [mopidy](../mopidy/README.md).
 
 ## Looks
 
-The config is mostly an appareance improvement, [here's](http://dotshare.it/dots/1077/) the original
-thanks to [bamburuncing](http://dotshare.it/~bamburuncing/).
-
-Here's how it looks for me ( I'm using the Solarized terminal theme colorscheme ).
+Based on [this config](http://dotshare.it/dots/1077/) by [bamburuncing](http://dotshare.it/~bamburuncing/). The
+screenshots use the Solarized terminal theme.
 
 ![playlist](playlist.png)
 ![visualizer](visualizer.png)
@@ -34,8 +32,6 @@ It's not enough to have visualizer support and `visualizer_data_source` configur
 `fifo` `audio_output`. The mpd configs in [.config/mpd](../mpd) define it as `my_fifo` writing to `/tmp/mpd.fifo`,
 which is what `visualizer_output_name` and `visualizer_data_source` point to.
 
-
 ## Documentation
 
-The Arch linux [documentation](https://wiki.archlinux.org/index.php/Ncmpcpp), explains in good detail
-what ncmpcpp most important configuration options do and other neat things like UI keys.
+The [Arch wiki](https://wiki.archlinux.org/title/Ncmpcpp) covers the main options and key bindings.

@@ -1,53 +1,76 @@
-# Nvim Info:
+# Neovim
 
-nvim has replace vim in this config files, the reason behind it is how much flexible writing configuration
-files in lua vs vimscript and how much faster plugins are, you can still use vim, but keep in mind that upon
-installing, in `bash/aliases` `vim` will be aliased to `nvim` if `nvim` is detected you can obviously unalias
-it or leave it alone if you either prefer nvim or don't have it installed.
+The [shell aliases](../posix-shell/aliases) point `vim` to `nvim` when it's installed.
 
 ## Requirements
 
-- Nvim 0.12.3 or latest
+- Neovim 0.12.3 or newer
+- `git`, `curl`, `make` and a C compiler, to install and build plugins
+- [`tree-sitter`](https://github.com/tree-sitter/tree-sitter) CLI 0.26.1 or newer, to build parsers
+- `ripgrep` for live grep, `fd` is optional
+- `node`, for copilot and the language servers that mason installs from npm
+- A [Nerd Font](https://www.nerdfonts.com) for icons
 
 ## Plugins
 
+These are the ones worth knowing about, each has its own file in [lua/plugins](lua/plugins). The leader key is space.
+
 ### Lazy
 
-Plugin management system, this is how you get newer plugins installed.
-
-### Colorizer
-
-Colorizes rbga and hex codes in your code automatically
+Plugin manager, it installs everything the first time nvim starts. `:Lazy update` updates the plugins and
+`:Lazy restore` goes back to the versions in `lazy-lock.json`.
 
 ### Nightfox
 
-Collection of vim themes, both light and dark, nordfox is the default but you can change this to any of
-the many flavors of [nightfox](https://github.com/EdenEast/nightfox.nvim#nightfox-1)
+Color schemes. nvim follows the system appearance, `nightfox` for dark and `dayfox` for light. `<leader>tl` switches
+between the two and `<leader>tt` cycles through every [nightfox](https://github.com/EdenEast/nightfox.nvim) theme.
+Change the defaults in `lua/plugins/nightfox/mappings.lua`.
 
-### Nvim-lspconfig
+### LSP and Mason
 
-LSP configuration plugin, if you want to know how to setup your language server quickly you can check
-`:help lspconfig-all` or visit the projects [repo](https://github.com/neovim/nvim-lspconfig)
+Language servers are enabled in `lua/plugins/lsp/nvim-lspconfig.lua` but not installed for you. Install the ones you
+need, along with formatters and linters, from `:Mason`. To add a server not in the list see `:help lspconfig-all`.
 
-### Mason
+### Conform and nvim-lint
 
-Language server installation plugin, it will sort out fetching and installing the server of your choice
-just run `:Mason` for a list of supported servers both installed and available and `:MasonInstall server`
-to install it.
-
-### LuaSnip
-
-Snippets for lua, these make configuring nvim a breeze
+Conform formats on save, or with `<leader>f`. nvim-lint skips linters that aren't installed.
 
 ### Treesitter
 
-Treesitter support for nvim, better syntax highlight based on the code and not regular expressions, and
-automatic expression fold.
+Syntax highlighting, indentation and folds. Missing parsers are installed when you open a file that needs one.
 
-### Plenary
+### Oil
 
-A collection of lua functions for string matching that no-one wants to write each time
+File explorer you edit like a buffer, `\\` opens it.
+
+### Avante
+
+AI chat and edits. It uses a local model through [ollama](https://ollama.com) when it's available, so no account or
+API key is needed:
+
+```bash
+ollama pull qwen2.5-coder:3b
+```
+
+If ollama isn't running or doesn't have the model when nvim starts, it falls back to copilot, which needs a GitHub
+account with copilot access. If you start ollama later, restart nvim to use it: `:AvanteSwitchProvider` changes the
+provider for the session, but not the mode avante picked for it at startup.
+
+The model is small enough to run without a GPU, but it can't use avante's tools, so with ollama avante answers and
+suggests edits instead of working through a task on its own. To use another model change `ollama_model` in
+`lua/plugins/avante-nvim.lua`.
+
+Only avante uses the local model.
+
+### Blink and copilot
+
+Blink completes from language servers, snippets, paths and the buffer, it doesn't need copilot.
+
+copilot-lsp suggests your next edit, `<Tab>` in normal mode accepts it. It only runs for filetypes that have a language
+server in `lua/plugins/lsp/nvim-lspconfig.lua`, and never for markdown. It needs `copilot-language-server` from `:Mason`
+and turns itself off when you aren't signed in. To sign in run `:Copilot auth signin` and restart nvim.
 
 ### Telescope
 
-Nvim fuzzy search, match file names, live grep, history and more
+Fuzzy finder: `<leader>ff` files, `<leader>fg` live grep, `<leader>fb` buffers, `<leader>fh` help and `<leader>fk`
+keymaps.

@@ -1,20 +1,68 @@
+local ollama_endpoint = "http://127.0.0.1:11434"
+local ollama_model = "qwen2.5-coder:3b"
+
+--- Whether ollama is running and has the model pulled
+local function ollama_ready()
+    if vim.fn.executable("curl") == 0 then
+        return false
+    end
+
+    local result = vim.system({
+        "curl",
+        "--silent",
+        "--fail",
+        "--max-time",
+        "1",
+        ollama_endpoint .. "/api/tags",
+    }, { text = true }):wait()
+    if result.code ~= 0 then
+        return false
+    end
+
+    local ok, body = pcall(vim.json.decode, result.stdout)
+    if not ok or type(body) ~= "table" then
+        return false
+    end
+
+    return vim.iter(body.models or {}):any(function(model)
+        return model.name == ollama_model
+    end)
+end
+
 return {
     "yetone/avante.nvim",
     event = "VeryLazy",
     version = false, -- set this if you want to always pull the latest change
-    opts = {
-        provider = "copilot",
-        -- auto_suggestions_provider = "copilot",
-        providers = {
-            copilot = {
-                model = "gpt-4o-2024-11-20",
+    opts = function()
+        local use_ollama = ollama_ready()
+
+        return {
+            -- Local model first, it needs no account or API key
+            provider = use_ollama and "ollama" or "copilot",
+            -- Agentic mode depends on tools, which are disabled for ollama below
+            mode = use_ollama and "legacy" or "agentic",
+            providers = {
+                copilot = {
+                    model = "gpt-4o-2024-11-20",
+                },
+                ollama = {
+                    endpoint = ollama_endpoint,
+                    model = ollama_model,
+                    -- avante hides ollama from its model selector without this
+                    is_env_set = function()
+                        return require("avante.providers.ollama").check_endpoint_alive()
+                    end,
+                    -- The model writes tool calls as plain text, avante can't run those
+                    disable_tools = true,
+                    context_window = 8192,
+                    extra_request_body = {
+                        -- ollama's default of 4096 tokens cuts off longer files
+                        options = { num_ctx = 8192 },
+                    },
+                },
             },
-            ollama = {
-                endpoint = "http://localhost:11434",
-                model = "qwen2.5-coder:0.5b",
-            },
-        },
-    },
+        }
+    end,
     -- if you want to build from source then do `make BUILD_FROM_SOURCE=true`
     build = "make",
     -- build = "powershell -ExecutionPolicy Bypass -File Build.ps1 -BuildFromSource false" -- for windows

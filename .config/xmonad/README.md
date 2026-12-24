@@ -1,22 +1,24 @@
 # Xmonad
 
-Before you can start using this config of xmonad you will need to install xmonad, xmonad-contrib and xmobar
-I would recommend fetching from git as it will ensure every one of the new features work.
+Builds with [stack](https://docs.haskellstack.org) from the xmonad and xmonad-contrib sources, which
+[stack.yaml](stack.yaml) expects next to it. You also need xmobar, and on Debian or Ubuntu these libraries:
 
-Start by fetching xomnad and xmonad-contrib into your xmonad config director, and add a `stack.yml` like this:
-
-```yaml
-snapshot: lts-24.63
-
-packages:
-- .
-- xmonad
-- xmonad-contrib
+```bash
+sudo apt-get install libx11-dev libxft-dev libxinerama-dev libxrandr-dev libxss-dev
 ```
 
-Once you've done this run `stack install` and add xmonad to GDM by adding this file:
+Fetch the versions CI builds with, then install:
 
+```bash
+cd ~/.config/xmonad
+git clone --branch v0.18.0 https://github.com/xmonad/xmonad
+git clone --branch v0.18.1 https://github.com/xmonad/xmonad-contrib
+stack install --allow-newer
 ```
+
+To list xmonad in your display manager (e.g. GDM), add `/usr/share/xsessions/xmonad.desktop`:
+
+```ini
 [Desktop Entry]
 Name=Xmonad
 Type=XSession
@@ -24,10 +26,11 @@ Comment=Xmonad tiling window manager
 Exec=/path/to/your/xmonad-binary
 ```
 
-Starting xmonad should look similar to this:
+It should look similar to this:
 
 ![xmonad](desktop.png)
 
-## hsl
+## hls
 
-You may want to open nvim as such `env LANG=C.UTF-8 nvim` if you're not setting LANG globally as hls will require this.
+The Haskell language server needs a UTF-8 locale. If you don't set `LANG` globally, open nvim with
+`env LANG=C.UTF-8 nvim`.
