@@ -3,6 +3,17 @@
 Shell, editor, terminal and window manager configs for Linux and macOS, linked into `$HOME` with
 [GNU stow](https://www.gnu.org/software/stow/).
 
+## What's configured
+
+| Area | Tools | Documentation |
+| --- | --- | --- |
+| Shells | bash, zsh | [Shared config](.config/posix-shell/README.md), [zsh setup](.config/zsh/README.md) |
+| Editor | nvim | [Requirements, plugins, local AI models](.config/nvim/README.md) |
+| Terminal | kitty, tmux | |
+| Command line | ack, git, psql, ranger | [Git identity](.config/git/README.md) |
+| Music | cava, mopidy, mpd, ncmpcpp | [Mopidy with Navidrome](.config/mopidy/README.md), [ncmpcpp](.config/ncmpcpp/README.md) |
+| Desktop (Linux) | dunst, i3, picom, X11, xmobar, xmonad | [Building xmonad](.config/xmonad/README.md) |
+
 ## Dependencies
 
 The installer needs `git` and `stow`, install them with homebrew or your OS package manager. It only links configs, install
@@ -55,36 +66,28 @@ nix profile upgrade --profile "$profile" dotfiles           # rebuild after chan
 nix profile remove --profile "$profile" dotfiles            # uninstall
 ```
 
-* Always pass `--profile`. `nix profile` and `nix-env` can't manage the same profile, and without it `nix profile` uses your
-  default one, where you may already have packages installed with `nix-env -iA`.
-* The shell config puts the profile's `bin` first in `$PATH` when it exists, so these versions are used over any other
-  installed copy. Start a new shell after installing.
-* It also exports the profile's path as `$NIX_PROFILE_DOTFILES`, e.g.
-  `nix profile upgrade --profile "$NIX_PROFILE_DOTFILES" dotfiles`.
-* Nix only sees files tracked by git in a flake, `git add` changes to `flake.nix` before installing or upgrading.
-* `nix flake update` moves nixpkgs to its latest commit, commit `flake.lock` so every machine builds the same versions.
-* Intel Macs aren't supported, nixpkgs dropped them after 26.05. Install the tools with homebrew there.
-* Neovim plugins are still managed by lazy.nvim, and LSP servers, linters and formatters by mason. Nix only provides
-  the editor and the tools it calls that mason doesn't install.
-* X11 tools (xmonad, i3, dunst, picom) aren't included, install those from your distro.
-* Kitty is only included on macOS. It needs OpenGL drivers, which on Linux come from the distro to match your GPU, and
-  programs built by nix don't find them outside NixOS. Install it from your distro there, the config is linked either way.
+Always pass `--profile`, `nix profile` can't share your default profile with `nix-env`.
+
+Start a new shell after installing. The profile's `bin` goes first in `$PATH`, so these versions are used over other
+installed copies, and its path is exported as `$NIX_PROFILE_DOTFILES`.
+
+`nix flake update` updates the versions in `flake.lock`, commit it so every machine builds the same ones.
+
+Some things aren't included:
+
+| Not included | Why | Install it with |
+| --- | --- | --- |
+| Anything on Intel Macs | nixpkgs dropped them after 26.05 | homebrew |
+| kitty on Linux | Can't find the GPU drivers outside NixOS | Your distro |
+| ollama on Linux | The default build doesn't use the GPU | [ollama.com](https://ollama.com/download) or your distro |
+| X11 tools: dunst, i3, picom, xmobar, xmonad | Left to the distro | Your distro, [xmonad](.config/xmonad/README.md) is built with stack |
+| Neovim plugins | Managed by lazy.nvim | Installed when nvim starts |
+| Language servers, linters, formatters | Managed by mason | `:Mason` in nvim |
 
 ## Uninstall
 
 Run `./uninstall` from your checkout. It unlinks all the files, and removes the [nix tools](#tools-through-nix-optional)
 if you installed them. The checkout stays, delete it yourself if you don't need it anymore.
-
-## What's configured
-
-Configs with a link need extra setup or have notes worth reading:
-
-* Shells: bash and [zsh](.config/zsh/README.md), which share their config through [posix-shell](.config/posix-shell/README.md)
-* Editor: [nvim](.config/nvim/README.md)
-* Terminal: kitty, tmux
-* Command line: ack, [git](.config/git/README.md) (set up your identity), psql, ranger
-* Music: cava, mpd, [mopidy](.config/mopidy/README.md) (streams from Navidrome), [ncmpcpp](.config/ncmpcpp/README.md)
-* Desktop (Linux): dunst, i3, picom, X11, xmobar, [xmonad](.config/xmonad/README.md)
 
 ## Contributing
 
