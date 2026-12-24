@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+# shellcheck shell=sh
 # Prepend a directory to $PATH unless it's already there, so nested shells don't
 # duplicate entries and $PATH never gets an empty (current directory) entry
 path_prepend() {

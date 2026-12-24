@@ -1,5 +1,5 @@
 ---@alias KeyCommand string | function
----@alias KeyOpts { desc?: string, silent?: boolean, noremap?: boolean }
+---@alias KeyOpts { desc?: string, silent?: boolean, noremap?: boolean, buffer?: integer, expr?: boolean }
 
 local M = {}
 

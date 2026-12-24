@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+# shellcheck shell=sh
 # XDG, first because the rest of this file uses them. Values that are already set are kept,
 # set your own in the `before` file.
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -76,6 +76,7 @@ export LESS="-R -iMSx2 -FX"
 # XDG_RUNTIME_DIR is usually set by the login session, only fill it in when the directory exists.
 # bash and zsh set $OSTYPE, which saves running uname on every shell. Shells
 # that don't set it (dash) fall back to uname.
+# shellcheck disable=SC3028
 case "${OSTYPE:-$(uname -s)}" in
   linux* | Linux*)
     if [ -z "$XDG_RUNTIME_DIR" ] && [ -d "/run/user/$(id -u)" ]; then

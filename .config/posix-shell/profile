@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+# shellcheck shell=sh
 # shellcheck source-path=SCRIPTDIR
 #
 # Entry point for bash and zsh, loads every file in this directory in order.

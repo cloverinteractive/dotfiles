@@ -32,22 +32,31 @@ first build takes a while.
 
 ## Checks
 
-[CI](.github/workflows/ci.yml) runs on every push. These are the checks you're most likely to need locally, run them from
-the root of the repo:
+[CI](.github/workflows/ci.yml) runs on every push and pull request. These are the checks you're most likely to need
+locally, run them from the root of the repo:
 
 ```bash
-shellcheck -x install uninstall .bashrc .xprofile
+shellcheck -x install uninstall .bashrc .xprofile .config/posix-shell/{profile,paths,environments,prompt,aliases,after}
 stylua --check .config/nvim
 gitleaks git --redact .
+
+# Loads every nvim plugin and fails on errors, it tests the config linked in ~/.config/nvim
+(cd .config/nvim && nvim --headless init.lua -c "luafile ../../.github/scripts/nvim-check.lua")
 ```
 
-CI also parses the bash, zsh, git, tmux and i3 configs, starts nvim, builds xmonad, and installs and uninstalls on Linux
-and macOS.
+CI also:
+
+* Parses the bash, zsh, git, tmux and i3 configs
+* Checks the workflows, and the links between the docs
+* Installs, loads the shell config and uninstalls, on Linux and macOS
+* Builds xmonad
 
 ## Conventions
 
 * `install` and `uninstall` have to work with the bash 3.2 that macOS ships.
-* Shell config is shared by bash and zsh, see [posix-shell](.config/posix-shell/README.md) for which file to change.
+* Shell config is shared by bash and zsh and has to be POSIX, see [posix-shell](.config/posix-shell/README.md) for which
+  file to change.
+* New nvim plugins need a row in the [nvim README](.config/nvim/README.md), CI checks it.
 * Files that differ per OS end in `.linux` or `.darwin`. The installer copies the right one without the suffix, add that
   copy to a `.gitignore`.
 * New files in the root of the repo get linked into `$HOME`. If yours shouldn't be, add it to `.stow-local-ignore`.

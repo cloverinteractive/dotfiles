@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+# shellcheck shell=sh
 if command -v starship >/dev/null 2>&1; then
   # Without --print-full-init it prints a command that runs starship a second time
   eval "$(starship init "$SHELL" --print-full-init)"
